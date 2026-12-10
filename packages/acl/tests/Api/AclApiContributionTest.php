@@ -100,22 +100,22 @@ class AclApiContributionTest extends ApiTestCase
                     'entity_ids' => ['*'],
                     'scopes' => ['*'],
                 ]],
-                'can_manage' => false,
+                'can_manage_access' => false,
             ]]);
     }
 
-    public function test_me_permissions_reports_can_manage_for_a_manager(): void
+    public function test_me_permissions_reports_can_manage_access_for_a_manager(): void
     {
         Sanctum::actingAs($this->userWith('kusikusicms.acl.manage'));
 
-        $this->getJson('/api/v1/me/permissions')->assertOk()->assertJsonPath('data.can_manage', true);
+        $this->getJson('/api/v1/me/permissions')->assertOk()->assertJsonPath('data.can_manage_access', true);
     }
 
-    public function test_me_permissions_reports_can_manage_false_for_a_non_manager(): void
+    public function test_me_permissions_reports_can_manage_access_false_for_a_non_manager(): void
     {
         Sanctum::actingAs($this->userWith('entities.view'));
 
-        $this->getJson('/api/v1/me/permissions')->assertOk()->assertJsonPath('data.can_manage', false);
+        $this->getJson('/api/v1/me/permissions')->assertOk()->assertJsonPath('data.can_manage_access', false);
     }
 
     public function test_me_permissions_requires_authentication(): void

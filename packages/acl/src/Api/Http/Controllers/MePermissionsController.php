@@ -21,7 +21,7 @@ class MePermissionsController extends Controller
             'data' => [
                 'user' => $this->entityPermissions($request->user()),
                 'guest' => $this->entityPermissions($resolver->guestRole()),
-                'can_manage' => Acl::canManage($request->user()),
+                'can_manage_access' => Acl::canManage($request->user()),
             ],
         ]);
     }

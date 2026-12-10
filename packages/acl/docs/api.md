@@ -10,13 +10,13 @@ When [`kusikusicms/api`](../../api/README.md) is installed, acl adds to it (disa
 {"data": {
   "user": [{"name": "entities.update.blog.descendants", "actions": ["update"], "entity_ids": ["blog"], "scopes": ["descendants"]}],
   "guest": [{"name": "entities.view.*.*", "actions": ["view"], "entity_ids": ["*"], "scopes": ["*"]}],
-  "can_manage": false
+  "can_manage_access": false
 }}
 ```
 
 - **Route abilities**: when `kusikusicms/routes` is installed, `kusikusicms.routes.create` and `kusikusicms.routes.delete` are allowed when the user may `update` the entity.
 - **Roles, role permissions, user roles and the per-entity access view**, see [Managing access](#managing-access).
-- The capability `acl` with the features `can-flags`, `filtered-lists`, `me.permissions`, `roles`, `permissions.manage`, `entity-access`, and `users` when the user search is enabled. The SPA hides the access screens when they are missing or when `can_manage` is false.
+- The capability `acl` with the features `can-flags`, `filtered-lists`, `me.permissions`, `roles`, `permissions.manage`, `entity-access`, and `users` when the user search is enabled. The SPA hides the access screens when they are missing or when `can_manage_access` is false.
 
 ## Managing access
 
