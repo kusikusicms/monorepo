@@ -1,0 +1,1717 @@
+{
+  "_type": "export",
+  "__export_format": 4,
+  "__export_source": "kusikusicms",
+  "resources": [
+    {
+      "_id": "wrk_kusikusicms",
+      "_type": "workspace",
+      "parentId": null,
+      "name": "KusikusiCMS API",
+      "scope": "collection",
+      "description": "Set email/password in the environment, then run '1. Auth > Login (token)'. Folders are ordered so they can be run top to bottom."
+    },
+    {
+      "_id": "env_kk_base",
+      "_type": "environment",
+      "parentId": "wrk_kusikusicms",
+      "name": "Base Environment",
+      "data": {
+        "base_url": "http://sandbox.test",
+        "api": "/api/v1",
+        "email": "admin@sandbox.test",
+        "password": "password",
+        "token": "",
+        "lang": "en",
+        "suffix": "demo",
+        "section_id": "",
+        "entity_id": "",
+        "related_id": "",
+        "route_id": "",
+        "role_id": "",
+        "user_id": "",
+        "user_roles": "[\"admin\"]",
+        "xsrf": ""
+      }
+    },
+    {
+      "_id": "fld_kk001",
+      "_type": "request_group",
+      "parentId": "wrk_kusikusicms",
+      "name": "1. Auth",
+      "description": "",
+      "metaSortKey": 1
+    },
+    {
+      "_id": "req_kk002",
+      "_type": "request",
+      "parentId": "fld_kk001",
+      "name": "Capabilities (public)",
+      "method": "GET",
+      "url": "{{ _.base_url }}{{ _.api }}/capabilities",
+      "description": "",
+      "headers": [
+        {
+          "name": "Accept",
+          "value": "application/json"
+        }
+      ],
+      "body": {},
+      "parameters": [],
+      "metaSortKey": 2,
+      "authentication": {}
+    },
+    {
+      "_id": "req_kk003",
+      "_type": "request",
+      "parentId": "fld_kk001",
+      "name": "Login (token)",
+      "method": "POST",
+      "url": "{{ _.base_url }}{{ _.api }}/auth/login",
+      "description": "Stores token and user_id in the environment.",
+      "headers": [
+        {
+          "name": "Accept",
+          "value": "application/json"
+        },
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"email\": \"{{ _.email }}\",\n  \"password\": \"{{ _.password }}\",\n  \"device_name\": \"insomnia\"\n}"
+      },
+      "parameters": [],
+      "metaSortKey": 3,
+      "authentication": {},
+      "afterResponseScript": "if (insomnia.response.code === 201) {\n  const json = insomnia.response.json();\n  insomnia.environment.set('token', json.token);\n  insomnia.environment.set('user_id', String(json.user.id));\n}"
+    },
+    {
+      "_id": "req_kk004",
+      "_type": "request",
+      "parentId": "fld_kk001",
+      "name": "Me",
+      "method": "GET",
+      "url": "{{ _.base_url }}{{ _.api }}/me",
+      "description": "",
+      "headers": [
+        {
+          "name": "Accept",
+          "value": "application/json"
+        }
+      ],
+      "body": {},
+      "parameters": [],
+      "metaSortKey": 4,
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      }
+    },
+    {
+      "_id": "req_kk005",
+      "_type": "request",
+      "parentId": "fld_kk001",
+      "name": "My permissions",
+      "method": "GET",
+      "url": "{{ _.base_url }}{{ _.api }}/me/permissions",
+      "description": "",
+      "headers": [
+        {
+          "name": "Accept",
+          "value": "application/json"
+        }
+      ],
+      "body": {},
+      "parameters": [],
+      "metaSortKey": 5,
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      }
+    },
+    {
+      "_id": "fld_kk006",
+      "_type": "request_group",
+      "parentId": "wrk_kusikusicms",
+      "name": "2. Entities - create",
+      "description": "",
+      "metaSortKey": 6
+    },
+    {
+      "_id": "req_kk007",
+      "_type": "request",
+      "parentId": "fld_kk006",
+      "name": "Create section (root level)",
+      "method": "POST",
+      "url": "{{ _.base_url }}{{ _.api }}/entities",
+      "description": "Run first: sets the unique slug suffix and section_id.",
+      "headers": [
+        {
+          "name": "Accept",
+          "value": "application/json"
+        },
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"model\": \"section\",\n  \"view\": \"section\",\n  \"published\": true,\n  \"contents\": {\n    \"en\": {\n      \"title\": \"Section {{ _.suffix }}\",\n      \"slug\": \"section-{{ _.suffix }}\"\n    }\n  }\n}"
+      },
+      "parameters": [],
+      "metaSortKey": 7,
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      },
+      "afterResponseScript": "if (insomnia.response.code === 201) {\n  const json = insomnia.response.json();\n  insomnia.environment.set('section_id', json.data.id);\n}",
+      "preRequestScript": "insomnia.environment.set('suffix', Date.now().toString(36));"
+    },
+    {
+      "_id": "req_kk008",
+      "_type": "request",
+      "parentId": "fld_kk006",
+      "name": "Create page",
+      "method": "POST",
+      "url": "{{ _.base_url }}{{ _.api }}/entities",
+      "description": "",
+      "headers": [
+        {
+          "name": "Accept",
+          "value": "application/json"
+        },
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"model\": \"page\",\n  \"view\": \"page\",\n  \"parent_entity_id\": \"{{ _.section_id }}\",\n  \"published\": true,\n  \"props\": {\n    \"color\": \"blue\"\n  },\n  \"langs\": [\n    \"en\"\n  ],\n  \"contents\": {\n    \"en\": {\n      \"title\": \"About\",\n      \"slug\": \"about-{{ _.suffix }}\"\n    }\n  }\n}"
+      },
+      "parameters": [],
+      "metaSortKey": 8,
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      },
+      "afterResponseScript": "if (insomnia.response.code === 201) {\n  const json = insomnia.response.json();\n  insomnia.environment.set('entity_id', json.data.id);\n}"
+    },
+    {
+      "_id": "req_kk009",
+      "_type": "request",
+      "parentId": "fld_kk006",
+      "name": "Create second page (for relations)",
+      "method": "POST",
+      "url": "{{ _.base_url }}{{ _.api }}/entities",
+      "description": "",
+      "headers": [
+        {
+          "name": "Accept",
+          "value": "application/json"
+        },
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"model\": \"page\",\n  \"view\": \"page\",\n  \"parent_entity_id\": \"{{ _.section_id }}\",\n  \"published\": true,\n  \"props\": {\n    \"color\": \"blue\"\n  },\n  \"langs\": [\n    \"en\"\n  ],\n  \"contents\": {\n    \"en\": {\n      \"title\": \"Team\",\n      \"slug\": \"team-{{ _.suffix }}\"\n    }\n  }\n}"
+      },
+      "parameters": [],
+      "metaSortKey": 9,
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      },
+      "afterResponseScript": "if (insomnia.response.code === 201) {\n  const json = insomnia.response.json();\n  insomnia.environment.set('related_id', json.data.id);\n}"
+    },
+    {
+      "_id": "fld_kk010",
+      "_type": "request_group",
+      "parentId": "wrk_kusikusicms",
+      "name": "3. Entities - read",
+      "description": "Disabled query parameters are optional filters: tick them to try them.",
+      "metaSortKey": 10
+    },
+    {
+      "_id": "req_kk011",
+      "_type": "request",
+      "parentId": "fld_kk010",
+      "name": "List entities",
+      "method": "GET",
+      "url": "{{ _.base_url }}{{ _.api }}/entities",
+      "description": "",
+      "headers": [
+        {
+          "name": "Accept",
+          "value": "application/json"
+        }
+      ],
+      "body": {},
+      "parameters": [
+        {
+          "name": "per_page",
+          "value": "10",
+          "disabled": false
+        },
+        {
+          "name": "page",
+          "value": "1",
+          "disabled": false
+        },
+        {
+          "name": "with_contents",
+          "value": "1",
+          "disabled": false
+        },
+        {
+          "name": "lang",
+          "value": "{{ _.lang }}",
+          "disabled": false
+        },
+        {
+          "name": "fields",
+          "value": "title,slug",
+          "disabled": true
+        },
+        {
+          "name": "include",
+          "value": "contents,relations",
+          "disabled": true
+        },
+        {
+          "name": "model",
+          "value": "page,section",
+          "disabled": true
+        },
+        {
+          "name": "sort",
+          "value": "-created_at,content:title",
+          "disabled": true
+        },
+        {
+          "name": "live",
+          "value": "1",
+          "disabled": true
+        },
+        {
+          "name": "trashed",
+          "value": "with",
+          "disabled": true
+        },
+        {
+          "name": "child_of",
+          "value": "{{ _.section_id }}",
+          "disabled": true
+        },
+        {
+          "name": "descendant_of",
+          "value": "{{ _.section_id }}",
+          "disabled": true
+        },
+        {
+          "name": "depth",
+          "value": "2",
+          "disabled": true
+        },
+        {
+          "name": "ancestor_of",
+          "value": "{{ _.entity_id }}",
+          "disabled": true
+        },
+        {
+          "name": "sibling_of",
+          "value": "{{ _.entity_id }}",
+          "disabled": true
+        },
+        {
+          "name": "related_by",
+          "value": "{{ _.entity_id }}",
+          "disabled": true
+        },
+        {
+          "name": "relating",
+          "value": "{{ _.related_id }}",
+          "disabled": true
+        },
+        {
+          "name": "kind",
+          "value": "relation",
+          "disabled": true
+        },
+        {
+          "name": "tag",
+          "value": "featured",
+          "disabled": true
+        }
+      ],
+      "metaSortKey": 11,
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      }
+    },
+    {
+      "_id": "req_kk012",
+      "_type": "request",
+      "parentId": "fld_kk010",
+      "name": "Show entity",
+      "method": "GET",
+      "url": "{{ _.base_url }}{{ _.api }}/entities/{{ _.entity_id }}",
+      "description": "",
+      "headers": [
+        {
+          "name": "Accept",
+          "value": "application/json"
+        }
+      ],
+      "body": {},
+      "parameters": [
+        {
+          "name": "include",
+          "value": "contents,relations",
+          "disabled": false
+        },
+        {
+          "name": "lang",
+          "value": "{{ _.lang }}",
+          "disabled": false
+        },
+        {
+          "name": "trashed",
+          "value": "with",
+          "disabled": true
+        }
+      ],
+      "metaSortKey": 12,
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      }
+    },
+    {
+      "_id": "req_kk013",
+      "_type": "request",
+      "parentId": "fld_kk010",
+      "name": "Children",
+      "method": "GET",
+      "url": "{{ _.base_url }}{{ _.api }}/entities/{{ _.section_id }}/children",
+      "description": "",
+      "headers": [
+        {
+          "name": "Accept",
+          "value": "application/json"
+        }
+      ],
+      "body": {},
+      "parameters": [
+        {
+          "name": "per_page",
+          "value": "10",
+          "disabled": false
+        },
+        {
+          "name": "page",
+          "value": "1",
+          "disabled": false
+        },
+        {
+          "name": "with_contents",
+          "value": "1",
+          "disabled": false
+        },
+        {
+          "name": "lang",
+          "value": "{{ _.lang }}",
+          "disabled": false
+        },
+        {
+          "name": "fields",
+          "value": "title,slug",
+          "disabled": true
+        },
+        {
+          "name": "include",
+          "value": "contents,relations",
+          "disabled": true
+        },
+        {
+          "name": "model",
+          "value": "page,section",
+          "disabled": true
+        },
+        {
+          "name": "sort",
+          "value": "-created_at,content:title",
+          "disabled": true
+        },
+        {
+          "name": "live",
+          "value": "1",
+          "disabled": true
+        },
+        {
+          "name": "trashed",
+          "value": "with",
+          "disabled": true
+        }
+      ],
+      "metaSortKey": 13,
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      }
+    },
+    {
+      "_id": "req_kk014",
+      "_type": "request",
+      "parentId": "fld_kk010",
+      "name": "Descendants",
+      "method": "GET",
+      "url": "{{ _.base_url }}{{ _.api }}/entities/{{ _.section_id }}/descendants",
+      "description": "",
+      "headers": [
+        {
+          "name": "Accept",
+          "value": "application/json"
+        }
+      ],
+      "body": {},
+      "parameters": [
+        {
+          "name": "per_page",
+          "value": "10",
+          "disabled": false
+        },
+        {
+          "name": "page",
+          "value": "1",
+          "disabled": false
+        },
+        {
+          "name": "with_contents",
+          "value": "1",
+          "disabled": false
+        },
+        {
+          "name": "lang",
+          "value": "{{ _.lang }}",
+          "disabled": false
+        },
+        {
+          "name": "fields",
+          "value": "title,slug",
+          "disabled": true
+        },
+        {
+          "name": "include",
+          "value": "contents,relations",
+          "disabled": true
+        },
+        {
+          "name": "model",
+          "value": "page,section",
+          "disabled": true
+        },
+        {
+          "name": "sort",
+          "value": "-created_at,content:title",
+          "disabled": true
+        },
+        {
+          "name": "live",
+          "value": "1",
+          "disabled": true
+        },
+        {
+          "name": "trashed",
+          "value": "with",
+          "disabled": true
+        },
+        {
+          "name": "depth",
+          "value": "2",
+          "disabled": true
+        }
+      ],
+      "metaSortKey": 14,
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      }
+    },
+    {
+      "_id": "req_kk015",
+      "_type": "request",
+      "parentId": "fld_kk010",
+      "name": "Ancestors",
+      "method": "GET",
+      "url": "{{ _.base_url }}{{ _.api }}/entities/{{ _.entity_id }}/ancestors",
+      "description": "",
+      "headers": [
+        {
+          "name": "Accept",
+          "value": "application/json"
+        }
+      ],
+      "body": {},
+      "parameters": [
+        {
+          "name": "per_page",
+          "value": "10",
+          "disabled": false
+        },
+        {
+          "name": "page",
+          "value": "1",
+          "disabled": false
+        },
+        {
+          "name": "with_contents",
+          "value": "1",
+          "disabled": false
+        },
+        {
+          "name": "lang",
+          "value": "{{ _.lang }}",
+          "disabled": false
+        },
+        {
+          "name": "fields",
+          "value": "title,slug",
+          "disabled": true
+        },
+        {
+          "name": "include",
+          "value": "contents,relations",
+          "disabled": true
+        },
+        {
+          "name": "model",
+          "value": "page,section",
+          "disabled": true
+        },
+        {
+          "name": "sort",
+          "value": "-created_at,content:title",
+          "disabled": true
+        },
+        {
+          "name": "live",
+          "value": "1",
+          "disabled": true
+        },
+        {
+          "name": "trashed",
+          "value": "with",
+          "disabled": true
+        }
+      ],
+      "metaSortKey": 15,
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      }
+    },
+    {
+      "_id": "req_kk016",
+      "_type": "request",
+      "parentId": "fld_kk010",
+      "name": "Siblings",
+      "method": "GET",
+      "url": "{{ _.base_url }}{{ _.api }}/entities/{{ _.entity_id }}/siblings",
+      "description": "",
+      "headers": [
+        {
+          "name": "Accept",
+          "value": "application/json"
+        }
+      ],
+      "body": {},
+      "parameters": [
+        {
+          "name": "per_page",
+          "value": "10",
+          "disabled": false
+        },
+        {
+          "name": "page",
+          "value": "1",
+          "disabled": false
+        },
+        {
+          "name": "with_contents",
+          "value": "1",
+          "disabled": false
+        },
+        {
+          "name": "lang",
+          "value": "{{ _.lang }}",
+          "disabled": false
+        },
+        {
+          "name": "fields",
+          "value": "title,slug",
+          "disabled": true
+        },
+        {
+          "name": "include",
+          "value": "contents,relations",
+          "disabled": true
+        },
+        {
+          "name": "model",
+          "value": "page,section",
+          "disabled": true
+        },
+        {
+          "name": "sort",
+          "value": "-created_at,content:title",
+          "disabled": true
+        },
+        {
+          "name": "live",
+          "value": "1",
+          "disabled": true
+        },
+        {
+          "name": "trashed",
+          "value": "with",
+          "disabled": true
+        }
+      ],
+      "metaSortKey": 16,
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      }
+    },
+    {
+      "_id": "req_kk017",
+      "_type": "request",
+      "parentId": "fld_kk010",
+      "name": "Tree",
+      "method": "GET",
+      "url": "{{ _.base_url }}{{ _.api }}/entities/{{ _.section_id }}/tree",
+      "description": "",
+      "headers": [
+        {
+          "name": "Accept",
+          "value": "application/json"
+        }
+      ],
+      "body": {},
+      "parameters": [
+        {
+          "name": "depth",
+          "value": "3",
+          "disabled": false
+        },
+        {
+          "name": "lang",
+          "value": "{{ _.lang }}",
+          "disabled": false
+        }
+      ],
+      "metaSortKey": 17,
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      }
+    },
+    {
+      "_id": "fld_kk018",
+      "_type": "request_group",
+      "parentId": "wrk_kusikusicms",
+      "name": "4. Entities - edit and contents",
+      "description": "",
+      "metaSortKey": 18
+    },
+    {
+      "_id": "req_kk019",
+      "_type": "request",
+      "parentId": "fld_kk018",
+      "name": "Update entity",
+      "method": "PATCH",
+      "url": "{{ _.base_url }}{{ _.api }}/entities/{{ _.entity_id }}",
+      "description": "",
+      "headers": [
+        {
+          "name": "Accept",
+          "value": "application/json"
+        },
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"published\": true,\n  \"props\": {\n    \"color\": \"red\"\n  },\n  \"contents\": {\n    \"en\": {\n      \"title\": \"About us\"\n    }\n  }\n}"
+      },
+      "parameters": [],
+      "metaSortKey": 19,
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      }
+    },
+    {
+      "_id": "req_kk020",
+      "_type": "request",
+      "parentId": "fld_kk018",
+      "name": "Get contents",
+      "method": "GET",
+      "url": "{{ _.base_url }}{{ _.api }}/entities/{{ _.entity_id }}/contents",
+      "description": "",
+      "headers": [
+        {
+          "name": "Accept",
+          "value": "application/json"
+        }
+      ],
+      "body": {},
+      "parameters": [],
+      "metaSortKey": 20,
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      }
+    },
+    {
+      "_id": "req_kk021",
+      "_type": "request",
+      "parentId": "fld_kk018",
+      "name": "Save contents of a language",
+      "method": "PUT",
+      "url": "{{ _.base_url }}{{ _.api }}/entities/{{ _.entity_id }}/contents/{{ _.lang }}",
+      "description": "",
+      "headers": [
+        {
+          "name": "Accept",
+          "value": "application/json"
+        },
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"summary\": \"A short summary\",\n  \"body\": \"Body text\"\n}"
+      },
+      "parameters": [],
+      "metaSortKey": 21,
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      }
+    },
+    {
+      "_id": "req_kk022",
+      "_type": "request",
+      "parentId": "fld_kk018",
+      "name": "Delete a content field",
+      "method": "DELETE",
+      "url": "{{ _.base_url }}{{ _.api }}/entities/{{ _.entity_id }}/contents/{{ _.lang }}/summary",
+      "description": "",
+      "headers": [
+        {
+          "name": "Accept",
+          "value": "application/json"
+        }
+      ],
+      "body": {},
+      "parameters": [],
+      "metaSortKey": 22,
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      }
+    },
+    {
+      "_id": "fld_kk023",
+      "_type": "request_group",
+      "parentId": "wrk_kusikusicms",
+      "name": "5. Relations",
+      "description": "",
+      "metaSortKey": 23
+    },
+    {
+      "_id": "req_kk024",
+      "_type": "request",
+      "parentId": "fld_kk023",
+      "name": "Create relation",
+      "method": "POST",
+      "url": "{{ _.base_url }}{{ _.api }}/entities/{{ _.entity_id }}/relations",
+      "description": "",
+      "headers": [
+        {
+          "name": "Accept",
+          "value": "application/json"
+        },
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"called_entity_id\": \"{{ _.related_id }}\",\n  \"kind\": \"relation\",\n  \"position\": 1,\n  \"tags\": [\n    \"featured\"\n  ]\n}"
+      },
+      "parameters": [],
+      "metaSortKey": 24,
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      }
+    },
+    {
+      "_id": "req_kk025",
+      "_type": "request",
+      "parentId": "fld_kk023",
+      "name": "List relations",
+      "method": "GET",
+      "url": "{{ _.base_url }}{{ _.api }}/entities/{{ _.entity_id }}/relations",
+      "description": "",
+      "headers": [
+        {
+          "name": "Accept",
+          "value": "application/json"
+        }
+      ],
+      "body": {},
+      "parameters": [
+        {
+          "name": "kind",
+          "value": "relation",
+          "disabled": true
+        }
+      ],
+      "metaSortKey": 25,
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      }
+    },
+    {
+      "_id": "req_kk026",
+      "_type": "request",
+      "parentId": "fld_kk023",
+      "name": "Update relation",
+      "method": "PATCH",
+      "url": "{{ _.base_url }}{{ _.api }}/entities/{{ _.entity_id }}/relations/{{ _.related_id }}/relation",
+      "description": "",
+      "headers": [
+        {
+          "name": "Accept",
+          "value": "application/json"
+        },
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"position\": 2,\n  \"tags\": [\n    \"featured\",\n    \"home\"\n  ]\n}"
+      },
+      "parameters": [],
+      "metaSortKey": 26,
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      }
+    },
+    {
+      "_id": "req_kk027",
+      "_type": "request",
+      "parentId": "fld_kk023",
+      "name": "Delete relation",
+      "method": "DELETE",
+      "url": "{{ _.base_url }}{{ _.api }}/entities/{{ _.entity_id }}/relations/{{ _.related_id }}/relation",
+      "description": "",
+      "headers": [
+        {
+          "name": "Accept",
+          "value": "application/json"
+        }
+      ],
+      "body": {},
+      "parameters": [],
+      "metaSortKey": 27,
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      }
+    },
+    {
+      "_id": "fld_kk028",
+      "_type": "request_group",
+      "parentId": "wrk_kusikusicms",
+      "name": "6. URL routes",
+      "description": "",
+      "metaSortKey": 28
+    },
+    {
+      "_id": "req_kk029",
+      "_type": "request",
+      "parentId": "fld_kk028",
+      "name": "List entity routes",
+      "method": "GET",
+      "url": "{{ _.base_url }}{{ _.api }}/entities/{{ _.entity_id }}/routes",
+      "description": "",
+      "headers": [
+        {
+          "name": "Accept",
+          "value": "application/json"
+        }
+      ],
+      "body": {},
+      "parameters": [
+        {
+          "name": "lang",
+          "value": "{{ _.lang }}",
+          "disabled": true
+        }
+      ],
+      "metaSortKey": 29,
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      }
+    },
+    {
+      "_id": "req_kk030",
+      "_type": "request",
+      "parentId": "fld_kk028",
+      "name": "Create alias",
+      "method": "POST",
+      "url": "{{ _.base_url }}{{ _.api }}/entities/{{ _.entity_id }}/routes",
+      "description": "kind: alias, permanent-redirect or temporary-redirect",
+      "headers": [
+        {
+          "name": "Accept",
+          "value": "application/json"
+        },
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"path\": \"/alias-{{ _.suffix }}\",\n  \"lang\": \"{{ _.lang }}\",\n  \"kind\": \"alias\"\n}"
+      },
+      "parameters": [],
+      "metaSortKey": 30,
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      },
+      "afterResponseScript": "if (insomnia.response.code === 201) {\n  const json = insomnia.response.json();\n  insomnia.environment.set('route_id', String(json.data.route_id));\n}"
+    },
+    {
+      "_id": "req_kk031",
+      "_type": "request",
+      "parentId": "fld_kk028",
+      "name": "Resolve path",
+      "method": "GET",
+      "url": "{{ _.base_url }}{{ _.api }}/routes/resolve",
+      "description": "",
+      "headers": [
+        {
+          "name": "Accept",
+          "value": "application/json"
+        }
+      ],
+      "body": {},
+      "parameters": [
+        {
+          "name": "path",
+          "value": "/alias-{{ _.suffix }}",
+          "disabled": false
+        }
+      ],
+      "metaSortKey": 31,
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      }
+    },
+    {
+      "_id": "req_kk032",
+      "_type": "request",
+      "parentId": "fld_kk028",
+      "name": "Delete route",
+      "method": "DELETE",
+      "url": "{{ _.base_url }}{{ _.api }}/routes/{{ _.route_id }}",
+      "description": "",
+      "headers": [
+        {
+          "name": "Accept",
+          "value": "application/json"
+        }
+      ],
+      "body": {},
+      "parameters": [],
+      "metaSortKey": 32,
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      }
+    },
+    {
+      "_id": "fld_kk033",
+      "_type": "request_group",
+      "parentId": "wrk_kusikusicms",
+      "name": "7. Roles and users",
+      "description": "Needs the kusikusicms.acl.manage permission.",
+      "metaSortKey": 33
+    },
+    {
+      "_id": "req_kk034",
+      "_type": "request",
+      "parentId": "fld_kk033",
+      "name": "List roles",
+      "method": "GET",
+      "url": "{{ _.base_url }}{{ _.api }}/roles",
+      "description": "",
+      "headers": [
+        {
+          "name": "Accept",
+          "value": "application/json"
+        }
+      ],
+      "body": {},
+      "parameters": [
+        {
+          "name": "search",
+          "value": "adm",
+          "disabled": true
+        },
+        {
+          "name": "per_page",
+          "value": "10",
+          "disabled": true
+        }
+      ],
+      "metaSortKey": 34,
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      }
+    },
+    {
+      "_id": "req_kk035",
+      "_type": "request",
+      "parentId": "fld_kk033",
+      "name": "Create role",
+      "method": "POST",
+      "url": "{{ _.base_url }}{{ _.api }}/roles",
+      "description": "",
+      "headers": [
+        {
+          "name": "Accept",
+          "value": "application/json"
+        },
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"name\": \"editor-{{ _.suffix }}\"\n}"
+      },
+      "parameters": [],
+      "metaSortKey": 35,
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      },
+      "afterResponseScript": "if (insomnia.response.code === 201) {\n  const json = insomnia.response.json();\n  insomnia.environment.set('role_id', String(json.data.id));\n}"
+    },
+    {
+      "_id": "req_kk036",
+      "_type": "request",
+      "parentId": "fld_kk033",
+      "name": "Show role",
+      "method": "GET",
+      "url": "{{ _.base_url }}{{ _.api }}/roles/{{ _.role_id }}",
+      "description": "",
+      "headers": [
+        {
+          "name": "Accept",
+          "value": "application/json"
+        }
+      ],
+      "body": {},
+      "parameters": [],
+      "metaSortKey": 36,
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      }
+    },
+    {
+      "_id": "req_kk037",
+      "_type": "request",
+      "parentId": "fld_kk033",
+      "name": "Rename role",
+      "method": "PATCH",
+      "url": "{{ _.base_url }}{{ _.api }}/roles/{{ _.role_id }}",
+      "description": "",
+      "headers": [
+        {
+          "name": "Accept",
+          "value": "application/json"
+        },
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"name\": \"writer-{{ _.suffix }}\"\n}"
+      },
+      "parameters": [],
+      "metaSortKey": 37,
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      }
+    },
+    {
+      "_id": "req_kk038",
+      "_type": "request",
+      "parentId": "fld_kk033",
+      "name": "Replace role permissions",
+      "method": "PUT",
+      "url": "{{ _.base_url }}{{ _.api }}/roles/{{ _.role_id }}/permissions",
+      "description": "",
+      "headers": [
+        {
+          "name": "Accept",
+          "value": "application/json"
+        },
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"permissions\": [\n    {\n      \"action\": \"view\",\n      \"entity_id\": \"{{ _.section_id }}\",\n      \"scope\": \"descendants\"\n    }\n  ],\n  \"manage\": false\n}"
+      },
+      "parameters": [],
+      "metaSortKey": 38,
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      }
+    },
+    {
+      "_id": "req_kk039",
+      "_type": "request",
+      "parentId": "fld_kk033",
+      "name": "Grant role permission",
+      "method": "POST",
+      "url": "{{ _.base_url }}{{ _.api }}/roles/{{ _.role_id }}/permissions",
+      "description": "",
+      "headers": [
+        {
+          "name": "Accept",
+          "value": "application/json"
+        },
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"action\": \"update\",\n  \"entity_id\": \"{{ _.section_id }}\",\n  \"scope\": \"children\"\n}"
+      },
+      "parameters": [],
+      "metaSortKey": 39,
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      }
+    },
+    {
+      "_id": "req_kk040",
+      "_type": "request",
+      "parentId": "fld_kk033",
+      "name": "List role permissions",
+      "method": "GET",
+      "url": "{{ _.base_url }}{{ _.api }}/roles/{{ _.role_id }}/permissions",
+      "description": "",
+      "headers": [
+        {
+          "name": "Accept",
+          "value": "application/json"
+        }
+      ],
+      "body": {},
+      "parameters": [],
+      "metaSortKey": 40,
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      }
+    },
+    {
+      "_id": "req_kk041",
+      "_type": "request",
+      "parentId": "fld_kk033",
+      "name": "Revoke role permission",
+      "method": "DELETE",
+      "url": "{{ _.base_url }}{{ _.api }}/roles/{{ _.role_id }}/permissions",
+      "description": "",
+      "headers": [
+        {
+          "name": "Accept",
+          "value": "application/json"
+        },
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"action\": \"update\",\n  \"entity_id\": \"{{ _.section_id }}\",\n  \"scope\": \"children\"\n}"
+      },
+      "parameters": [],
+      "metaSortKey": 41,
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      }
+    },
+    {
+      "_id": "req_kk042",
+      "_type": "request",
+      "parentId": "fld_kk033",
+      "name": "Entity access (by role)",
+      "method": "GET",
+      "url": "{{ _.base_url }}{{ _.api }}/entities/{{ _.entity_id }}/permissions",
+      "description": "",
+      "headers": [
+        {
+          "name": "Accept",
+          "value": "application/json"
+        }
+      ],
+      "body": {},
+      "parameters": [],
+      "metaSortKey": 42,
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      }
+    },
+    {
+      "_id": "req_kk043",
+      "_type": "request",
+      "parentId": "fld_kk033",
+      "name": "Delete role",
+      "method": "DELETE",
+      "url": "{{ _.base_url }}{{ _.api }}/roles/{{ _.role_id }}",
+      "description": "",
+      "headers": [
+        {
+          "name": "Accept",
+          "value": "application/json"
+        }
+      ],
+      "body": {},
+      "parameters": [],
+      "metaSortKey": 43,
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      }
+    },
+    {
+      "_id": "req_kk044",
+      "_type": "request",
+      "parentId": "fld_kk033",
+      "name": "Search users",
+      "method": "GET",
+      "url": "{{ _.base_url }}{{ _.api }}/users",
+      "description": "",
+      "headers": [
+        {
+          "name": "Accept",
+          "value": "application/json"
+        }
+      ],
+      "body": {},
+      "parameters": [
+        {
+          "name": "search",
+          "value": "",
+          "disabled": false
+        },
+        {
+          "name": "per_page",
+          "value": "10",
+          "disabled": true
+        }
+      ],
+      "metaSortKey": 44,
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      }
+    },
+    {
+      "_id": "req_kk045",
+      "_type": "request",
+      "parentId": "fld_kk033",
+      "name": "Get user roles",
+      "method": "GET",
+      "url": "{{ _.base_url }}{{ _.api }}/users/{{ _.user_id }}/roles",
+      "description": "Stores the current roles so the next request sends them back unchanged.",
+      "headers": [
+        {
+          "name": "Accept",
+          "value": "application/json"
+        }
+      ],
+      "body": {},
+      "parameters": [],
+      "metaSortKey": 45,
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      },
+      "afterResponseScript": "if (insomnia.response.code === 200) {\n  const json = insomnia.response.json();\n  insomnia.environment.set('user_roles', JSON.stringify(json.data));\n}"
+    },
+    {
+      "_id": "req_kk046",
+      "_type": "request",
+      "parentId": "fld_kk033",
+      "name": "Set user roles",
+      "method": "PUT",
+      "url": "{{ _.base_url }}{{ _.api }}/users/{{ _.user_id }}/roles",
+      "description": "Replaces all roles of the user.",
+      "headers": [
+        {
+          "name": "Accept",
+          "value": "application/json"
+        },
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"roles\": {{ _.user_roles }}\n}"
+      },
+      "parameters": [],
+      "metaSortKey": 46,
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      }
+    },
+    {
+      "_id": "fld_kk047",
+      "_type": "request_group",
+      "parentId": "wrk_kusikusicms",
+      "name": "8. Delete, restore and logout",
+      "description": "",
+      "metaSortKey": 47
+    },
+    {
+      "_id": "req_kk048",
+      "_type": "request",
+      "parentId": "fld_kk047",
+      "name": "Delete entity (soft)",
+      "method": "DELETE",
+      "url": "{{ _.base_url }}{{ _.api }}/entities/{{ _.entity_id }}",
+      "description": "",
+      "headers": [
+        {
+          "name": "Accept",
+          "value": "application/json"
+        }
+      ],
+      "body": {},
+      "parameters": [],
+      "metaSortKey": 48,
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      }
+    },
+    {
+      "_id": "req_kk049",
+      "_type": "request",
+      "parentId": "fld_kk047",
+      "name": "List trashed",
+      "method": "GET",
+      "url": "{{ _.base_url }}{{ _.api }}/entities",
+      "description": "",
+      "headers": [
+        {
+          "name": "Accept",
+          "value": "application/json"
+        }
+      ],
+      "body": {},
+      "parameters": [
+        {
+          "name": "trashed",
+          "value": "only",
+          "disabled": false
+        }
+      ],
+      "metaSortKey": 49,
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      }
+    },
+    {
+      "_id": "req_kk050",
+      "_type": "request",
+      "parentId": "fld_kk047",
+      "name": "Restore entity",
+      "method": "POST",
+      "url": "{{ _.base_url }}{{ _.api }}/entities/{{ _.entity_id }}/restore",
+      "description": "",
+      "headers": [
+        {
+          "name": "Accept",
+          "value": "application/json"
+        }
+      ],
+      "body": {},
+      "parameters": [],
+      "metaSortKey": 50,
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      }
+    },
+    {
+      "_id": "req_kk051",
+      "_type": "request",
+      "parentId": "fld_kk047",
+      "name": "Cleanup: delete page",
+      "method": "DELETE",
+      "url": "{{ _.base_url }}{{ _.api }}/entities/{{ _.entity_id }}",
+      "description": "",
+      "headers": [
+        {
+          "name": "Accept",
+          "value": "application/json"
+        }
+      ],
+      "body": {},
+      "parameters": [],
+      "metaSortKey": 51,
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      }
+    },
+    {
+      "_id": "req_kk052",
+      "_type": "request",
+      "parentId": "fld_kk047",
+      "name": "Cleanup: delete second page",
+      "method": "DELETE",
+      "url": "{{ _.base_url }}{{ _.api }}/entities/{{ _.related_id }}",
+      "description": "",
+      "headers": [
+        {
+          "name": "Accept",
+          "value": "application/json"
+        }
+      ],
+      "body": {},
+      "parameters": [],
+      "metaSortKey": 52,
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      }
+    },
+    {
+      "_id": "req_kk053",
+      "_type": "request",
+      "parentId": "fld_kk047",
+      "name": "Cleanup: delete section",
+      "method": "DELETE",
+      "url": "{{ _.base_url }}{{ _.api }}/entities/{{ _.section_id }}",
+      "description": "",
+      "headers": [
+        {
+          "name": "Accept",
+          "value": "application/json"
+        }
+      ],
+      "body": {},
+      "parameters": [],
+      "metaSortKey": 53,
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      }
+    },
+    {
+      "_id": "req_kk054",
+      "_type": "request",
+      "parentId": "fld_kk047",
+      "name": "Logout",
+      "method": "POST",
+      "url": "{{ _.base_url }}{{ _.api }}/auth/logout",
+      "description": "",
+      "headers": [
+        {
+          "name": "Accept",
+          "value": "application/json"
+        }
+      ],
+      "body": {},
+      "parameters": [],
+      "metaSortKey": 54,
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      },
+      "afterResponseScript": "if (insomnia.response.code === 204) {\n  insomnia.environment.set('token', '');\n}"
+    },
+    {
+      "_id": "fld_kk055",
+      "_type": "request_group",
+      "parentId": "wrk_kusikusicms",
+      "name": "9. SPA cookie session (optional)",
+      "description": "Alternative to tokens. base_url's host must be in SANCTUM_STATEFUL_DOMAINS. Run in order.",
+      "metaSortKey": 55
+    },
+    {
+      "_id": "req_kk056",
+      "_type": "request",
+      "parentId": "fld_kk055",
+      "name": "CSRF cookie",
+      "method": "GET",
+      "url": "{{ _.base_url }}/sanctum/csrf-cookie",
+      "description": "",
+      "headers": [
+        {
+          "name": "Accept",
+          "value": "application/json"
+        },
+        {
+          "name": "Origin",
+          "value": "{{ _.base_url }}"
+        }
+      ],
+      "body": {},
+      "parameters": [],
+      "metaSortKey": 56,
+      "authentication": {},
+      "afterResponseScript": "insomnia.response.headers.each((header) => {\n  const match = /^XSRF-TOKEN=([^;]+)/.exec(header.value);\n  if (match) insomnia.environment.set('xsrf', decodeURIComponent(match[1]));\n});"
+    },
+    {
+      "_id": "req_kk057",
+      "_type": "request",
+      "parentId": "fld_kk055",
+      "name": "Session login",
+      "method": "POST",
+      "url": "{{ _.base_url }}{{ _.api }}/auth/session",
+      "description": "",
+      "headers": [
+        {
+          "name": "Accept",
+          "value": "application/json"
+        },
+        {
+          "name": "Origin",
+          "value": "{{ _.base_url }}"
+        },
+        {
+          "name": "X-XSRF-TOKEN",
+          "value": "{{ _.xsrf }}"
+        },
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"email\": \"{{ _.email }}\",\n  \"password\": \"{{ _.password }}\",\n  \"remember\": false\n}"
+      },
+      "parameters": [],
+      "metaSortKey": 57,
+      "authentication": {},
+      "afterResponseScript": "insomnia.response.headers.each((header) => {\n  const match = /^XSRF-TOKEN=([^;]+)/.exec(header.value);\n  if (match) insomnia.environment.set('xsrf', decodeURIComponent(match[1]));\n});"
+    },
+    {
+      "_id": "req_kk058",
+      "_type": "request",
+      "parentId": "fld_kk055",
+      "name": "Me (session)",
+      "method": "GET",
+      "url": "{{ _.base_url }}{{ _.api }}/me",
+      "description": "",
+      "headers": [
+        {
+          "name": "Accept",
+          "value": "application/json"
+        },
+        {
+          "name": "Origin",
+          "value": "{{ _.base_url }}"
+        }
+      ],
+      "body": {},
+      "parameters": [],
+      "metaSortKey": 58,
+      "authentication": {}
+    },
+    {
+      "_id": "req_kk059",
+      "_type": "request",
+      "parentId": "fld_kk055",
+      "name": "Logout (session)",
+      "method": "POST",
+      "url": "{{ _.base_url }}{{ _.api }}/auth/logout",
+      "description": "",
+      "headers": [
+        {
+          "name": "Accept",
+          "value": "application/json"
+        },
+        {
+          "name": "Origin",
+          "value": "{{ _.base_url }}"
+        },
+        {
+          "name": "X-XSRF-TOKEN",
+          "value": "{{ _.xsrf }}"
+        }
+      ],
+      "body": {},
+      "parameters": [],
+      "metaSortKey": 59,
+      "authentication": {}
+    }
+  ]
+}
