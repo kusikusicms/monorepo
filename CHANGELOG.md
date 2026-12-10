@@ -1,3 +1,9 @@
+## [13.4.0](https://github.com/kusikusicms/monorepo/compare/v13.3.0...v13.4.0) (2026-12-10)
+
+### Features
+
+* **api:** add versioned JSON API package with token and SPA cookie auth ([#36](https://github.com/kusikusicms/monorepo/issues/36)) ([d8267b0](https://github.com/kusikusicms/monorepo/commit/d8267b0da0cc43bc4d42263eeef57fdebd8df0d4))
+
 ## [13.3.0](https://github.com/kusikusicms/monorepo/compare/v13.2.0...v13.3.0) (2026-11-16)
 
 ### Features
