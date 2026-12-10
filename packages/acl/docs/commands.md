@@ -88,6 +88,25 @@ php artisan k:acl:create-permission --action=create --entity=home --scope=self -
 #   WARN  "create" with only the "self" scope grants nothing: create is checked on the parent, use "children" or "descendants".
 ```
 
+## `kusikusicms:acl:create-admin` (`k:acl:create-admin`)
+
+Creates a super admin: a user (or an existing one, found by email) with a role that holds every entity permission (`entities.*.*.*`) and the manage permission (`kusikusicms.acl.manage`), so it can use the whole API, including roles and user roles. The role is created when missing. Run `k:acl:install` and migrate first.
+
+| Option | Meaning |
+|---|---|
+| `--email=` | the user's email; an existing user is promoted and its password is kept |
+| `--name=` | the name of a new user |
+| `--password=` | the password; a new user needs it when not interactive (an existing user gets it changed) |
+| `--role=` | the role to create and assign (default `admin`) |
+| `--guard=` | the guard (default `kusikusicms.acl.guard_name`) |
+
+```bash
+php artisan k:acl:create-admin
+php artisan k:acl:create-admin --email=ada@example.com --name=Ada --password=secret --no-interaction
+```
+
+The user model must use Spatie's `HasRoles` trait. Prefer the interactive prompt for real passwords: values in options end up in the shell history.
+
 ## `kusikusicms:acl:check` (`k:acl:check`)
 
 Tells whether a user, or the guest, may do an action on an entity, and which permission matched. For `create`, the entity is the **parent**. The exit code is `0` when allowed and `1` when denied, so it can be used in scripts.

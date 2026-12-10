@@ -7,7 +7,7 @@ Guidance for coding agents working on `kusikusicms/acl` (`KusikusiCMS\Acl`). Rea
 - Decides who may **view, create, update and delete** entities, using `spatie/laravel-permission` v8 with wildcard permissions.
 - In scope: permission grammar, resolver, `EntityPolicy`, the opt-in event guard, the `whereUserCan()` macro, the `k:acl:*` commands, and managing roles, role permissions and user roles (domain actions plus API endpoints) behind the manage permission.
 - Out of scope: the admin UI (future SPA), user create/edit/delete, direct user permissions (roles only), delegated administration (granting only what you hold), an audit trail, teams, per-field permissions, deny rules.
-- No role commands: in the CLI roles are managed with Spatie's `permission:create-role` / `permission:assign-role`. `k:acl:create-permission --role=` only creates a missing role to attach a permission, and `k:acl:install --admin-role=` only seeds the manage permission and an admin role.
+- No role commands: in the CLI roles are managed with Spatie's `permission:create-role` / `permission:assign-role`. `k:acl:create-permission --role=` only creates a missing role to attach a permission, `k:acl:install --admin-role=` only seeds the manage permission and an admin role, and `k:acl:create-admin` creates (or promotes by email) a user with a role holding `entities.*.*.*` plus the manage permission (the way to get a first super admin).
 - Depends on `kusikusicms/models`; never change the models public API from here (use events, macros and `Gate::policy`).
 
 ## Permission grammar

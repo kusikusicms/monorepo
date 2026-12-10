@@ -11,6 +11,7 @@ use Illuminate\Support\ServiceProvider;
 use KusikusiCMS\Acl\Api\AclApiContribution;
 use KusikusiCMS\Acl\Builders\EntityAclMacros;
 use KusikusiCMS\Acl\Console\CheckCommand;
+use KusikusiCMS\Acl\Console\CreateAdminCommand;
 use KusikusiCMS\Acl\Console\CreatePermissionCommand;
 use KusikusiCMS\Acl\Console\InstallCommand;
 use KusikusiCMS\Acl\Listeners\AuthorizeEntityWrites;
@@ -77,6 +78,7 @@ class AclServiceProvider extends ServiceProvider
             $this->commands([
                 InstallCommand::class,
                 CreatePermissionCommand::class,
+                CreateAdminCommand::class,
                 CheckCommand::class,
             ]);
             $this->publishes([
