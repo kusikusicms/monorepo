@@ -3,17 +3,22 @@
 namespace KusikusiCMS\Acl;
 
 use Composer\InstalledVersions;
+use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Foundation\Console\AboutCommand;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
+use KusikusiCMS\Acl\Api\AclApiContribution;
 use KusikusiCMS\Acl\Builders\EntityAclMacros;
 use KusikusiCMS\Acl\Console\CheckCommand;
+use KusikusiCMS\Acl\Console\CreateAdminCommand;
 use KusikusiCMS\Acl\Console\CreatePermissionCommand;
 use KusikusiCMS\Acl\Console\InstallCommand;
 use KusikusiCMS\Acl\Listeners\AuthorizeEntityWrites;
 use KusikusiCMS\Acl\Policies\EntityPolicy;
 use KusikusiCMS\Acl\Services\PermissionResolver;
+use KusikusiCMS\Api\Api;
+use KusikusiCMS\Api\Support\Capabilities;
 use KusikusiCMS\Models\Entity;
 use KusikusiCMS\Models\Events\EntityContentDeleting;
 use KusikusiCMS\Models\Events\EntityContentSaving;
@@ -41,6 +46,9 @@ class AclServiceProvider extends ServiceProvider
     {
         EntityAclMacros::register();
         Gate::policy(Entity::class, EntityPolicy::class);
+        foreach (Abilities::all() as $ability) {
+            Gate::define($ability, fn (?Authenticatable $user): bool => Acl::canManage($user));
+        }
         Event::listen(EntitySaved::class, function (): void {
             $this->app->make(PermissionResolver::class)->clearCache();
         });
@@ -54,6 +62,11 @@ class AclServiceProvider extends ServiceProvider
             Event::listen(EntityContentDeleting::class, [AuthorizeEntityWrites::class, 'contentDeleting']);
         }
 
+        // The api package is suggested, never required: contribute only when it is installed and its provider is loaded.
+        if (class_exists(Api::class) && $this->app->bound(Capabilities::class) && config('kusikusicms.acl.api.enabled', true)) {
+            AclApiContribution::register($this->packageVersion());
+        }
+
         AboutCommand::add('KusikusiCMS ACL package', fn () => [
             'Version' => $this->packageVersion(),
             'Wildcard permissions' => config('permission.enable_wildcard_permission') ? 'enabled' : '<fg=red;options=bold>DISABLED</>',
@@ -65,6 +78,7 @@ class AclServiceProvider extends ServiceProvider
             $this->commands([
                 InstallCommand::class,
                 CreatePermissionCommand::class,
+                CreateAdminCommand::class,
                 CheckCommand::class,
             ]);
             $this->publishes([
