@@ -1,0 +1,57 @@
+/**
+ * Build configuration of the admin SPA.
+ *
+ * The SPA is built into `public/build` inside this package. That folder is committed and ships
+ * with the Composer package, so applications never need Node: they publish it to
+ * `public/vendor/kusikusicms-admin` with `php artisan vendor:publish --tag=kusikusicms-admin-assets`.
+ *
+ * `laravel-vite-plugin` writes the Vite manifest Laravel reads to print the hashed asset URLs, and,
+ * while `npm run dev` runs, the `public/hot` file. The Blade shell checks that hot file (inside the
+ * package, so it works through the sandbox's symlinked path repository) to load assets from the dev
+ * server with hot module replacement instead of the published build.
+ */
+import { fileURLToPath, URL } from 'node:url'
+// vitest/config re-exports Vite's defineConfig with the `test` key typed.
+import { defineConfig } from 'vitest/config'
+import vue from '@vitejs/plugin-vue'
+import laravel from 'laravel-vite-plugin'
+import ui from '@nuxt/ui/vite'
+
+export default defineConfig({
+    plugins: [
+        laravel({
+            input: ['resources/js/app.ts'],
+            publicDirectory: 'public',
+            buildDirectory: 'build',
+            hotFile: 'public/hot',
+            // The shell is a Blade view; a full reload on PHP/Blade changes is enough.
+            refresh: ['resources/views/**', 'routes/**', 'src/**'],
+        }),
+        vue({
+            template: {
+                // Let laravel-vite-plugin rewrite asset URLs in templates (dev server or build base).
+                transformAssetUrls: { base: null, includeAbsolute: false },
+            },
+        }),
+        // Nuxt UI: auto-imports its components (UButton, UForm, ...), registers the Tailwind v4 plugin
+        // and generates the theme. `router: true` makes links use vue-router.
+        ui({
+            router: true,
+            ui: {
+                colors: {
+                    primary: 'emerald',
+                    neutral: 'slate',
+                },
+            },
+        }),
+    ],
+    resolve: {
+        alias: {
+            '@': fileURLToPath(new URL('./resources/js', import.meta.url)),
+        },
+    },
+    test: {
+        environment: 'jsdom',
+        include: ['resources/js/**/*.test.ts'],
+    },
+})

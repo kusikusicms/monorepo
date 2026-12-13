@@ -1,0 +1,26 @@
+/*
+ * Styles of the admin SPA.
+ *
+ * Nuxt UI is built on Tailwind CSS v4, so the whole look is driven by Tailwind theme tokens and
+ * Nuxt UI CSS variables. This file is the single place to customize it:
+ *
+ * - Brand colors: change `ui.colors` (primary, neutral) in vite.config.ts, which maps Nuxt UI color
+ *   aliases to Tailwind palettes, or define a custom palette in the @theme block below.
+ * - Fonts, radius and other tokens: override them in @theme or in the :root variables below.
+ *
+ * See https://ui.nuxt.com/docs/getting-started/theme/design-system for every available token.
+ */
+@import "tailwindcss";
+@import "@nuxt/ui";
+
+/* Tell Tailwind to scan the SPA sources for class names. */
+@source "../js";
+
+@theme {
+    --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+}
+
+:root {
+    /* Corner radius used by every Nuxt UI component. */
+    --ui-radius: 0.375rem;
+}

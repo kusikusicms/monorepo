@@ -1,0 +1,33 @@
+{
+  "node_modules/@nuxt/ui/dist/runtime/components/Toast.vue": {
+    "file": "assets/Toast-C75fSE6Q.js",
+    "name": "Toast",
+    "src": "node_modules/@nuxt/ui/dist/runtime/components/Toast.vue",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.ts"
+    ]
+  },
+  "resources/js/app.ts": {
+    "file": "assets/app-BTZRn0sy.js",
+    "name": "app",
+    "src": "resources/js/app.ts",
+    "isEntry": true,
+    "dynamicImports": [
+      "node_modules/@nuxt/ui/dist/runtime/components/Toast.vue",
+      "resources/js/views/DashboardView.vue"
+    ],
+    "css": [
+      "assets/app-Yc8lyhRl.css"
+    ]
+  },
+  "resources/js/views/DashboardView.vue": {
+    "file": "assets/DashboardView-DpCKaEwW.js",
+    "name": "DashboardView",
+    "src": "resources/js/views/DashboardView.vue",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.ts"
+    ]
+  }
+}

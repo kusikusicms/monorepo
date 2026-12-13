@@ -11,6 +11,10 @@ apps/**/.env
 # Ignore lock files in package directories (libraries)
 packages/**/composer.lock
 packages/**/vendor
+# Admin SPA: dependencies and the dev-server hot file. public/build is committed on purpose
+# (it ships with the Composer package, see packages/admin/README.md).
+packages/admin/node_modules/
+packages/admin/public/hot
 **/.phpunit*apps/sandbox/composer.lock
 /.junie/plans/**
 .phpunit.result.cache
