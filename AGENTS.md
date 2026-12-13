@@ -19,6 +19,7 @@ This document describes how autonomous coding agents should operate in this repo
     - `packages/routes/` — Run-time entity routes (`EntityRoute`, `RouteManager`), the catch-all fallback route and the install command.
     - `packages/acl/` — Entity permissions on `spatie/laravel-permission` (policy, opt-in write guard, `whereUserCan()`, `k:acl:*` commands). Has its own `packages/acl/AGENTS.md`.
     - `packages/api/` — Versioned JSON API (`/api/v1`): Sanctum token and SPA cookie auth, entity endpoints, error envelope, pagination, capabilities and extension hooks. Has its own `packages/api/AGENTS.md`.
+    - `packages/admin/` — Admin SPA (Vue 3 + Nuxt UI v4 + Pinia) served at `/admin`, a pure client of `api`. Has its own Node project and its own `packages/admin/AGENTS.md`.
   - Root files: `README.md`, `CHANGELOG.md`, `CONTRIBUTING.md`, `SECURITY.md`, `composer.json`, `package.json`, etc.
   - `monorepo.json` — source of truth for which projects (packages and apps) are split to read-only repositories (`split`) and published to Packagist on release (`publish`), and for the Laravel major (`laravelMajor`, currently 13) the versions are locked to. Do not hardcode project lists in workflows; read this file.
   - `docs/repository-setup.md` — checklist of GitHub/Packagist settings that live outside the repository.
@@ -57,6 +58,12 @@ Primary domain concepts visible in recent work:
   - Authorization is always `Gate`: acl's `EntityPolicy`, or ability constants owned by the package (`KusikusiCMS\Routes\Abilities`) whose handlers acl registers. A `Gate::after` denies unhandled `kusikusicms.*`/Entity writes by default (`authorization.unhandled`). Business invariants stay in services (e.g. `RouteManager`), mapped to 409 with `ApiErrorRenderer::map()`.
   - Auth: Sanctum personal access tokens (`/auth/login`) and SPA cookie sessions (`/auth/session`, Sanctum stateful middleware prepended to the API group when `auth.spa.enabled`) share `AttemptLogin` (throttle, user provider); logout detects the mode with `TransientToken`.
   - Errors under the prefix are `{message, code, errors?}`; lists are length-aware paginated (`per_page` capped). Writes go through `save()`/`createContents()` in transactions (entity before contents) so model events fire.
+- `admin` package (`packages/admin`, `KusikusiCMS\Admin`): the admin SPA. **Read `packages/admin/AGENTS.md` before changing it.** Key decisions:
+  - UI kit: Nuxt UI v4 in plain Vue + Vite (built on Reka UI and Tailwind v4), chosen over Ionic for its desktop admin components (dashboard layout, table, tree, forms) and token-based theming. State in Pinia setup stores.
+  - Delivery: the SPA is built into `packages/admin/public/build`, which is **committed** (Composer installs the split repo, so users need no Node) and published to `public/vendor/kusikusicms-admin` (tags `kusikusicms-admin-assets` and `laravel-assets`). CI rebuilds it and fails on a diff.
+  - Every URL under the admin prefix returns one Blade shell (catch-all route) with `window.KusikusiAdmin` runtime config (`Admin::runtimeConfig()`) and asset tags from a dedicated Vite instance (`Admin::vite()`), which uses the package's `public/hot` while `npm run dev` runs.
+  - The SPA is a pure API client: same-domain Sanctum cookie session, no tokens in the browser, every authorization in the API. The package requires `api`.
+  - Its Node project (`packages/admin/package.json`, own lock file) is separate from the root tooling `package.json`.
 - MVC via Laravel: Controllers under `apps/sandbox/app/Http/Controllers/`, views under `apps/sandbox/resources/views/`.
 
 ---
@@ -102,6 +109,7 @@ Node:
 - Check a range: `npx commitlint --from origin/main --to HEAD`
 - Release preview (needs the right branch/remote state): `npx semantic-release --dry-run --no-ci`
 - Assets in apps (when working on them): `npm run build`, `npm run dev`
+- Admin SPA (in `packages/admin/`): `npm install`, `npm run dev`, `npm run test`, `npm run build` (then commit `public/build`), `npm audit --omit=dev`
 
 Note: Paths may require `cd apps/sandbox` before artisan commands.
 

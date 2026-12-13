@@ -7,8 +7,9 @@ KusikusiCMS brings CMS features to Laravel projects the standard Laravel way: Co
 | [`kusikusicms/models`](packages/models) | Core Eloquent models (`Entity`, contents, relations) and domain events |
 | [`kusikusicms/routes`](packages/routes) | Run-time entity routes: slug paths, redirects and a catch-all resolver |
 | [`kusikusicms/media`](packages/media) | Media manager |
-| [`kusikusicms/admin`](packages/admin) | Admin UI for managing content |
+| [`kusikusicms/admin`](packages/admin) | Admin SPA (Vue + Nuxt UI) for managing content, shipped prebuilt and served at `/admin`; requires `api` |
 | [`kusikusicms/acl`](packages/acl) | Entity permissions (view, create, update, delete per branch) on Spatie Laravel Permission |
+| [`kusikusicms/api`](packages/api) | Versioned JSON API (`/api/v1`) with Sanctum token and SPA cookie auth |
 
 ## Installation
 
@@ -18,7 +19,10 @@ KusikusiCMS brings CMS features to Laravel projects the standard Laravel way: Co
 composer require kusikusicms/models kusikusicms/routes kusikusicms/media kusikusicms/admin
 php artisan kusikusicms:routes:install
 php artisan migrate
+php artisan vendor:publish --tag=kusikusicms-admin-assets
 ```
+
+`kusikusicms/admin` pulls in `kusikusicms/api` and `kusikusicms/acl`: follow the [api installation guide](packages/api/docs/installation.md) (Sanctum migrations, `HasApiTokens` and `HasRoles` on `User`) and create a first admin user with `php artisan k:acl:create-admin`, then open `/admin`.
 
 `kusikusicms:routes:install` asks for the site domain, language and root entity, and publishes the routes config, an `App\Http\Controllers\WebsiteController` and a sample `html/home` view. Entity paths are served by a fallback route, so remove any `/` route of your app that would hide the CMS home (see [packages/routes](packages/routes)).
 
@@ -54,7 +58,7 @@ php artisan serve
 ## Repository layout
 
 ```
-packages/   models, routes, media, admin  (each one a Composer library)
+packages/   models, routes, media, admin, acl, api  (each one a Composer library; admin also holds the SPA's Node project)
 apps/
   sandbox/  Laravel app wired to the local packages (symlinked path repositories)
   starter/  Template published as kusikusicms/starter (packages from Packagist)
@@ -78,6 +82,10 @@ cd apps/sandbox
 cp .env.example .env && composer install
 php artisan key:generate && php artisan migrate
 php artisan serve
+
+cd packages/admin       # admin SPA (Vue + Nuxt UI)
+npm install && npm run dev   # hot reload at http://localhost:8000/admin
+npm run build           # commit public/build with your changes
 ```
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for the full workflow, conventional commits and the release process, and [docs/repository-setup.md](docs/repository-setup.md) for the GitHub and Packagist setup checklist. Security issues: see [SECURITY.md](SECURITY.md).
