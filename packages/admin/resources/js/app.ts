@@ -14,10 +14,16 @@ import { createPinia } from 'pinia'
 import ui from '@nuxt/ui/vue-plugin'
 import App from './App.vue'
 import { createAdminRouter } from './router'
+import { resetPlugin } from './stores/reset'
 
 const app = createApp(App)
+const pinia = createPinia()
 
-app.use(createPinia())
+// Gives every store a $reset(), so logging out can clear all user data (see stores/reset.ts).
+pinia.use(resetPlugin)
+
+// Pinia goes first: the router's guard uses the auth store.
+app.use(pinia)
 app.use(createAdminRouter())
 app.use(ui)
 

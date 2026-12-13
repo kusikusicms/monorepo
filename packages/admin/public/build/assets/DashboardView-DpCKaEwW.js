@@ -1,1 +1,0 @@
-import{$ as e,X as t,lt as n,q as r}from"./app-BTZRn0sy.js";var i={class:`p-6`},a=e({__name:`DashboardView`,setup(e){return(e,a)=>(n(),t(`div`,i,[...a[0]||=[r(`h1`,{class:`text-xl font-semibold`},`KusikusiCMS Admin`,-1)]]))}});export{a as default};

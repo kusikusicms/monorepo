@@ -37,6 +37,12 @@ export default defineConfig({
         // and generates the theme. `router: true` makes links use vue-router.
         ui({
             router: true,
+            // Bundle every icon used in the sources (from @iconify-json/lucide) into the build. Without
+            // this, Iconify downloads missing icons at runtime from api.iconify.design: a third-party
+            // request from the admin, which also breaks offline or behind strict CSPs.
+            icon: {
+                clientBundle: { scan: true },
+            },
             ui: {
                 colors: {
                     primary: 'emerald',
