@@ -17,8 +17,12 @@ updates:
           - minor
           - patch
 
+  # The root holds the release tooling; packages/admin holds the admin SPA. Updates to the SPA's
+  # dependencies change its committed build: CI flags it and the PR needs `npm run build` before merging.
   - package-ecosystem: npm
-    directory: /
+    directories:
+      - /
+      - /packages/admin
     schedule:
       interval: weekly
     commit-message:

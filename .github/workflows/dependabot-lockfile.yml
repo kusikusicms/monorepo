@@ -31,7 +31,7 @@ concurrency:
 
 jobs:
   fix-lockfile:
-    name: Regenerate package-lock.json
+    name: Regenerate package-lock.json files
     if: >-
       github.actor == 'dependabot[bot]' &&
       github.event.pull_request.user.login == 'dependabot[bot]' &&
@@ -59,16 +59,21 @@ jobs:
         with:
           node-version: 26
 
-      - name: Regenerate the lock file if it is out of sync
+      # Every npm project of the monorepo: the root tooling and the admin SPA. Only the lock files are
+      # regenerated (--package-lock-only --ignore-scripts): no dependency code runs here, since this job
+      # holds a token that can push. The admin's committed build is not rebuilt for the same reason.
+      - name: Regenerate the lock files if they are out of sync
         id: lock
         run: |
-          cp package-lock.json "$RUNNER_TEMP/package-lock.json.before"
-          npm install --package-lock-only --ignore-scripts --no-audit --no-fund
-          if cmp -s package-lock.json "$RUNNER_TEMP/package-lock.json.before"; then
-            echo "changed=false" >> "$GITHUB_OUTPUT"
-          else
-            echo "changed=true" >> "$GITHUB_OUTPUT"
-          fi
+          changed=false
+          for dir in . packages/admin; do
+            cp "$dir/package-lock.json" "$RUNNER_TEMP/package-lock.json.before"
+            npm install --prefix "$dir" --package-lock-only --ignore-scripts --no-audit --no-fund
+            if ! cmp -s "$dir/package-lock.json" "$RUNNER_TEMP/package-lock.json.before"; then
+              changed=true
+            fi
+          done
+          echo "changed=$changed" >> "$GITHUB_OUTPUT"
 
       - name: Commit the regenerated lock file
         if: steps.lock.outputs.changed == 'true'
@@ -79,6 +84,6 @@ jobs:
           GIT_COMMITTER_NAME: github-actions[bot]
           GIT_COMMITTER_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
         run: |
-          git add package-lock.json
+          git add package-lock.json packages/admin/package-lock.json
           git commit -m "chore(deps): sync package-lock.json"
           git push origin "HEAD:refs/heads/${HEAD_REF}"

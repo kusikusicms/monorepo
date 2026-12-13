@@ -103,7 +103,9 @@ jobs:
                 "kusikusicms/models": "13.99.0",
                 "kusikusicms/routes": "13.99.0",
                 "kusikusicms/media": "13.99.0",
-                "kusikusicms/admin": "13.99.0"
+                "kusikusicms/admin": "13.99.0",
+                "kusikusicms/acl": "13.99.0",
+                "kusikusicms/api": "13.99.0"
               }
             }
           }]' composer.json > composer.ci.json
@@ -138,3 +140,42 @@ jobs:
 
       - name: Audit production dependencies
         run: npm audit --omit=dev
+
+  admin-spa:
+    name: Admin SPA
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: packages/admin
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Setup Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: '26'
+          cache: npm
+          cache-dependency-path: packages/admin/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci --no-fund
+
+      - name: Audit production dependencies
+        run: npm audit --omit=dev
+
+      - name: Unit tests (Vitest)
+        run: npm run test
+
+      - name: Type-check and build
+        run: npm run build
+
+      # public/build ships with the Composer package, so it must be rebuilt and committed together with
+      # any change to the SPA sources or dependencies. The build is deterministic: any diff means it is stale.
+      - name: Check the committed build is up to date
+        run: |
+          if ! git diff --exit-code --stat -- public/build components.d.ts auto-imports.d.ts \
+            || [ -n "$(git status --porcelain -- public/build)" ]; then
+            echo "::error::packages/admin/public/build is out of date. Run 'npm run build' in packages/admin and commit the result."
+            exit 1
+          fi
