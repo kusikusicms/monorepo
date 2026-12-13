@@ -51,6 +51,13 @@ export default defineConfig({
             },
         }),
     ],
+    experimental: {
+        // The build is made in public/build but served from wherever the app publishes it
+        // (public/vendor/kusikusicms-admin, possibly behind ASSET_URL or a CDN). laravel-vite-plugin sets
+        // the base to /build/, which would make Vite preload lazy chunks from /build/assets/... (404).
+        // Relative URLs resolve against the importing file, so they work from any published location.
+        renderBuiltUrl: () => ({ relative: true }),
+    },
     resolve: {
         alias: {
             '@': fileURLToPath(new URL('./resources/js', import.meta.url)),

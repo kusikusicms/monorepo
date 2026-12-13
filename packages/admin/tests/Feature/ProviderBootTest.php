@@ -39,4 +39,16 @@ class ProviderBootTest extends TestCase
 
         $this->assertArrayHasKey('resources/js/app.ts', $manifest);
     }
+
+    /**
+     * The build is served from public/vendor/kusikusicms-admin (or ASSET_URL), never from /build, so
+     * chunk and asset URLs inside it must be relative (renderBuiltUrl in vite.config.ts). An absolute
+     * "/build/" URL makes Vite preload lazy chunks from a path that does not exist.
+     */
+    public function test_the_committed_build_uses_relative_asset_urls(): void
+    {
+        foreach (glob(__DIR__.'/../../public/build/assets/*.{js,css}', GLOB_BRACE) ?: [] as $file) {
+            $this->assertStringNotContainsString('/build/', (string) file_get_contents($file), basename($file));
+        }
+    }
 }
