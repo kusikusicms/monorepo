@@ -2,6 +2,7 @@
 
 namespace KusikusiCMS\Admin\Http\Controllers;
 
+use Illuminate\Contracts\View\Factory as ViewFactory;
 use Illuminate\Contracts\View\View;
 use Illuminate\Routing\Controller;
 use KusikusiCMS\Admin\Admin;
@@ -19,15 +20,15 @@ class AdminController extends Controller
      * Render the SPA shell with its runtime configuration and asset tags, or, when the assets were
      * never published, a page explaining how to publish them.
      */
-    public function __invoke(): View
+    public function __invoke(ViewFactory $views): View
     {
         $config = Admin::runtimeConfig();
 
         if (! Admin::assetsAvailable()) {
-            return view('kusikusicms-admin::missing-assets', ['config' => $config]);
+            return $views->make('kusikusicms-admin::missing-assets', ['config' => $config]);
         }
 
-        return view('kusikusicms-admin::app', [
+        return $views->make('kusikusicms-admin::app', [
             'config' => $config,
             'vite' => Admin::vite(),
         ]);

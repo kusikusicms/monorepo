@@ -1,0 +1,6 @@
+# Testbench configuration read by Larastan (composer analyse) to boot the Laravel app it analyses
+# the packages against. Providers that register views are listed so Larastan can resolve
+# package view names (e.g. "kusikusicms-admin::app") for the view-string type.
+# Package test suites do not use this file: each TestCase declares its own providers.
+providers:
+  - KusikusiCMS\Admin\AdminServiceProvider

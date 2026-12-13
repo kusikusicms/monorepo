@@ -94,7 +94,7 @@ Primary domain concepts visible in recent work:
 PHP/Composer:
 - Install deps (repo root): `composer install`
 - Code style: `composer lint` (Pint); CI runs `composer lint -- --test`
-- Static analysis: `composer analyse` (Larastan/PHPStan level 5, `phpstan.neon` + `phpstan-baseline.neon`). New code must not add errors; do not grow the baseline.
+- Static analysis: `composer analyse` (Larastan/PHPStan level 5, `phpstan.neon` + `phpstan-baseline.neon`). New code must not add errors; do not grow the baseline. Larastan boots its analysis app from the root `testbench.yaml`: list there any package provider that registers views, so namespaced view names (`kusikusicms-admin::app`) satisfy Larastan's `view-string` check (run `vendor/bin/phpstan clear-result-cache` after changing it).
 - Tests for all packages: `composer test`
 - Dependency audit: `composer audit` and `npm audit --omit=dev`
 - Validate a composer file: `composer validate --strict --no-check-lock --no-check-publish --working-dir=<dir>`
