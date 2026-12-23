@@ -8,6 +8,7 @@ import { useRoute, useRouter } from 'vue-router'
 import type { AuthFormField, FormSubmitEvent } from '@nuxt/ui'
 import { ApiError } from '../api/client'
 import { getConfig } from '../config'
+import { useAdminUi } from '../module'
 import { safeRedirect } from '../router'
 import { useAuthStore } from '../stores/auth'
 
@@ -21,6 +22,7 @@ const auth = useAuthStore()
 const route = useRoute()
 const router = useRouter()
 const { appName } = getConfig()
+const { logo } = useAdminUi()
 
 const loading = ref(false)
 const error = ref<string | null>(null)
@@ -51,7 +53,7 @@ async function onSubmit(event: FormSubmitEvent<LoginForm>): Promise<void> {
 <template>
     <div class="flex min-h-screen items-center justify-center bg-elevated/50 p-4">
         <UPageCard class="w-full max-w-sm">
-            <img src="../../../images/kusikusi_icon.svg" class="w-24 mx-auto -mt-6" alt="" >
+            <img v-if="logo" :src="logo" class="w-24 mx-auto -mt-6" alt="" >
             <UAuthForm
                 :title="appName"
                 description="Sign in to manage your content"

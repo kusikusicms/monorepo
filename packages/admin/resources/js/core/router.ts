@@ -5,10 +5,11 @@
  * That needs the server to answer every /admin/* URL with the SPA shell, which is why
  * routes/web.php has a catch-all route inside the admin prefix.
  *
- * Adding a page: add a child of the dashboard layout route below. Pages are private by default;
- * set `meta: { public: true }` for pages reachable without signing in.
+ * The core only defines the login. Every other page comes from the modules (see ./module.ts) and is
+ * rendered inside the dashboard layout. Pages are private by default; set `meta: { public: true }` for
+ * pages reachable without signing in.
  */
-import { createRouter, createWebHistory, type RouteLocationRaw, type Router } from 'vue-router'
+import { createRouter, createWebHistory, type RouteLocationRaw, type Router, type RouteRecordRaw } from 'vue-router'
 import { getConfig } from './config'
 import { setUnauthorizedHandler } from './api/client'
 import { useAuthStore } from './stores/auth'
@@ -31,11 +32,11 @@ export function safeRedirect(value: unknown): string {
 }
 
 /**
- * Create the router, using the admin prefix from the runtime config as the history base, and wire
+ * Create the router for the given module pages, using the admin prefix from the runtime config as the history base, and wire
  * the API client so an expired session (401 on any request) sends the user back to the login.
  * Pinia must be installed on the app before the router.
  */
-export function createAdminRouter(): Router {
+export function createAdminRouter(pages: RouteRecordRaw[]): Router {
     const router = createRouter({
         history: createWebHistory(getConfig().basePath),
         routes: [
@@ -48,19 +49,12 @@ export function createAdminRouter(): Router {
             {
                 path: '/',
                 component: () => import('./layouts/DashboardLayout.vue'),
-                children: [
-                    {
-                        path: '',
-                        name: 'dashboard',
-                        component: () => import('../cms/views/DashboardView.vue'),
-                        meta: { title: 'Dashboard' },
-                    },
-                ],
+                children: pages,
             },
             {
-                // Unknown admin URLs go to the dashboard rather than a blank page.
+                // Unknown admin URLs go to the home page, whichever module provides it, rather than a blank page.
                 path: '/:pathMatch(.*)*',
-                redirect: { name: 'dashboard' },
+                redirect: '/',
             },
         ],
     })

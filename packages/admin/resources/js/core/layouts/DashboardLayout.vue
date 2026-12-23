@@ -4,25 +4,20 @@
  * and the page (<RouterView>) on the right. Pages render their own UDashboardPanel, so each one
  * controls its navbar title and toolbar.
  *
- * Navigation entries for features that are not built yet are shown disabled, so the structure of
- * the admin is visible from the start.
+ * The menu entries come from the modules the admin was created with (see ../module.ts).
  */
 import { computed } from 'vue'
 import { useRouter } from 'vue-router'
-import type { DropdownMenuItem, NavigationMenuItem } from '@nuxt/ui'
+import type { DropdownMenuItem } from '@nuxt/ui'
 import { getConfig } from '../config'
+import { useAdminUi } from '../module'
 import { useAuthStore } from '../stores/auth'
 
 const auth = useAuthStore()
 const router = useRouter()
 const { appName } = getConfig()
 
-const navigation: NavigationMenuItem[] = [
-    { label: 'Dashboard', icon: 'i-lucide-house', to: { name: 'dashboard' } },
-    { label: 'Content', icon: 'i-lucide-folder-tree', disabled: true },
-    { label: 'Media', icon: 'i-lucide-image', disabled: true },
-    { label: 'Access', icon: 'i-lucide-shield', disabled: true },
-]
+const { navigation } = useAdminUi()
 
 /** Sign out, then show the login page. */
 async function signOut(): Promise<void> {
