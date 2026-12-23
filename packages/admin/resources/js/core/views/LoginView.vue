@@ -51,7 +51,7 @@ async function onSubmit(event: FormSubmitEvent<LoginForm>): Promise<void> {
 <template>
     <div class="flex min-h-screen items-center justify-center bg-elevated/50 p-4">
         <UPageCard class="w-full max-w-sm">
-            <img src="../../images/kusikusi_icon.svg" class="w-24 mx-auto -mt-6" alt="" >
+            <img src="../../../images/kusikusi_icon.svg" class="w-24 mx-auto -mt-6" alt="" >
             <UAuthForm
                 :title="appName"
                 description="Sign in to manage your content"

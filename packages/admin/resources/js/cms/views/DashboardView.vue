@@ -4,9 +4,9 @@
  * (GET /capabilities), which also confirms the SPA can reach the API with the session cookie.
  */
 import { onMounted, ref } from 'vue'
-import { ApiError } from '../api/client'
-import { useAuthStore } from '../stores/auth'
-import { useCapabilitiesStore } from '../stores/capabilities'
+import { ApiError } from '../../core/api/client'
+import { useAuthStore } from '../../core/stores/auth'
+import { useCapabilitiesStore } from '../../core/stores/capabilities'
 
 const auth = useAuthStore()
 const capabilities = useCapabilitiesStore()

@@ -52,7 +52,7 @@ export function createAdminRouter(): Router {
                     {
                         path: '',
                         name: 'dashboard',
-                        component: () => import('./views/DashboardView.vue'),
+                        component: () => import('../cms/views/DashboardView.vue'),
                         meta: { title: 'Dashboard' },
                     },
                 ],
