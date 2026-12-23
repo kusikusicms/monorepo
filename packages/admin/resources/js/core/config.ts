@@ -4,7 +4,7 @@
  * The SPA is built once and shipped prebuilt, so values that depend on the host application (the
  * admin URL prefix, the API prefix, the app name) cannot be baked in at build time. The Blade shell
  * prints them as JSON in `window.KusikusiAdmin` (see resources/views/app.blade.php and
- * AdminServiceProvider::runtimeConfig()), and the SPA reads them here.
+ * Admin::runtimeConfig()), and the SPA reads them here.
  */
 export interface AdminConfig {
     /** URL path the admin is served under, e.g. "/admin". The router uses it as its base. */

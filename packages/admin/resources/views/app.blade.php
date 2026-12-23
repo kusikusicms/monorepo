@@ -2,7 +2,7 @@
     HTML shell of the KusikusiCMS admin SPA, rendered by AdminController for every admin URL.
 
     - window.KusikusiAdmin carries the runtime configuration the prebuilt SPA cannot know at build time
-      (Admin::runtimeConfig(), read by resources/js/config.ts). Js::from() encodes it safely for a script tag.
+      (Admin::runtimeConfig(), read by resources/js/core/config.ts). Js::from() encodes it safely for a script tag.
     - $vite prints the script and style tags: the published build, or the dev server while `npm run dev`
       runs in packages/admin (see Admin::vite()).
 --}}

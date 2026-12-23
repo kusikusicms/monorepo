@@ -35,7 +35,7 @@ final class Admin
 
     /**
      * Values the prebuilt SPA cannot know at build time, printed as JSON in window.KusikusiAdmin by the
-     * shell and read by resources/js/config.ts.
+     * shell and read by resources/js/core/config.ts.
      *
      * The API values come from the config keys of kusikusicms/api and Sanctum, read with defaults so the
      * shell does not need those service providers to render.

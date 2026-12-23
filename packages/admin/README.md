@@ -57,6 +57,7 @@ Publish the config with `php artisan vendor:publish --tag=kusikusicms-admin-conf
 | `routes.enabled` | `true` | Set to `false` to not register the admin routes |
 | `routes.prefix` | `admin` | URL prefix of the admin. The SPA follows it automatically |
 | `routes.middleware` | `['web']` | Middleware of the shell routes. The shell carries no data, so authentication is not needed here |
+| `assets.*` | the generic admin | Which compiled SPA the shell loads. Only for packages that ship their own admin, see [Building a specialized admin](#building-a-specialized-admin) |
 
 The API prefix is read from `kusikusicms.api.prefix` and the CSRF cookie URL from `sanctum.prefix`.
 
@@ -71,7 +72,7 @@ Changing the look requires rebuilding the SPA (see Development). It is not confi
 
 ## Development
 
-The SPA sources live in this package (`resources/js`, `resources/css`). The build output (`public/build`) is committed because it ships with the package.
+The SPA sources live in this package (`resources/js`, `resources/css`, `resources/images`). The build output (`public/build`) is committed because it ships with the package.
 
 ```bash
 cd packages/admin
@@ -89,12 +90,52 @@ Source layout:
 
 | Path | Purpose |
 |---|---|
-| `resources/js/app.ts` | Entry point: creates the app with Pinia, the router and Nuxt UI |
-| `resources/js/config.ts` | Reads `window.KusikusiAdmin` |
-| `resources/js/api/client.ts` | `fetch` wrapper: session cookie, `X-XSRF-TOKEN`, error envelope (`ApiError`), 419 retry, 401 handler |
-| `resources/js/stores/` | Pinia stores (`auth`, `capabilities`) and the reset plugin |
-| `resources/js/router.ts` | Routes and the login guard. Pages are private unless `meta.public` |
-| `resources/js/layouts/`, `views/` | The dashboard layout and the pages |
+| `resources/js/app.ts` | Entry point: assembles the core, the CMS module and the logo |
+| `resources/js/cms/` | The generic CMS module: `index.ts` lists its pages and menu entries, `views/` holds the pages |
+| `resources/js/core/` | What any admin needs. It never imports files outside itself (`boundary.test.ts` checks it) |
+| `resources/js/core/createAdminApp.ts` | Creates the app from a list of modules, with Pinia, the router and Nuxt UI |
+| `resources/js/core/module.ts` | The `AdminModule` contract: `routes` and `navigation` |
+| `resources/js/core/config.ts` | Reads `window.KusikusiAdmin` |
+| `resources/js/core/api/client.ts` | `fetch` wrapper: session cookie, `X-XSRF-TOKEN`, error envelope (`ApiError`), 419 retry, 401 handler |
+| `resources/js/core/stores/` | Pinia stores (`auth`, `capabilities`) and the reset plugin |
+| `resources/js/core/router.ts` | The login route and guard, around the modules' pages. Pages are private unless `meta.public` |
+| `resources/js/core/layouts/`, `core/views/` | The dashboard layout and the login page |
+
+To add a page to the generic admin, create it in `cms/views/` and add its route and menu entry to `cms/index.ts`.
+
+### Building a specialized admin
+
+A product with its own screens (for example, an admin for publishing comics) can reuse the core and this package's Laravel side, and replace only the compiled SPA. One installation serves one admin.
+
+The SPA needs its own entry file, which chooses the modules:
+
+```ts
+import '../css/app.css'
+import { createAdminApp } from '<path to packages/admin>/resources/js/core/createAdminApp'
+import { cmsModule } from '<path to packages/admin>/resources/js/cms' // optional: keep the generic screens
+import { comicsModule } from './comics'
+import logo from '../images/logo.svg'
+
+createAdminApp({ modules: [cmsModule, comicsModule], logo }).mount('#app')
+```
+
+A module is an object with `routes` (paths without a leading slash) and `navigation` (sidebar entries). Exactly one module must provide the home page, the route with path `''`; `cmsModule` does.
+
+The product's Laravel package then points the shell to its build, in its service provider. It also publishes that build itself:
+
+```php
+public function register(): void
+{
+    config()->set('kusikusicms.admin.assets', [
+        'entry_point' => 'resources/js/app.ts',
+        'build_directory' => 'vendor/acme-comics',
+        'hot_file' => dirname(__DIR__).'/public/hot',
+        'publish_tag' => 'acme-comics-assets',
+    ]);
+}
+```
+
+The SPA sources are not part of the installed Composer package, so for now a specialized admin has to be built inside the monorepo.
 
 PHP tests run from the monorepo root with `vendor/bin/phpunit --testsuite admin`.
 

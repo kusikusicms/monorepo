@@ -63,6 +63,7 @@ Primary domain concepts visible in recent work:
   - Delivery: the SPA is built into `packages/admin/public/build`, which is **committed** (Composer installs the split repo, so users need no Node) and published to `public/vendor/kusikusicms-admin` (tags `kusikusicms-admin-assets` and `laravel-assets`). CI rebuilds it and fails on a diff.
   - Every URL under the admin prefix returns one Blade shell (catch-all route) with `window.KusikusiAdmin` runtime config (`Admin::runtimeConfig()`) and asset tags from a dedicated Vite instance (`Admin::vite()`), which uses the package's `public/hot` while `npm run dev` runs.
   - The SPA is a pure API client: same-domain Sanctum cookie session, no tokens in the browser, every authorization in the API. The package requires `api`.
+  - Structure: `resources/js/core` (login, API client, router guard, layout) is reusable and never imports outside itself; screens come from modules (`AdminModule`: `routes` + `navigation`) combined by `createAdminApp()`. The generic CMS is `resources/js/cms`. Specialized admins (planned: comics, museums) ship their own prebuilt SPA made from the core and point the Laravel shell to it with `kusikusicms.admin.assets`.
   - Its Node project (`packages/admin/package.json`, own lock file) is separate from the root tooling `package.json`.
 - MVC via Laravel: Controllers under `apps/sandbox/app/Http/Controllers/`, views under `apps/sandbox/resources/views/`.
 
