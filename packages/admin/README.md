@@ -43,7 +43,7 @@ The assets are copied to `public/vendor/kusikusicms-admin`. They are also tagged
 The admin's domain must count as "stateful" for Sanctum. On a single domain this works out of the box, because Sanctum adds your `APP_URL` host. Otherwise list the host (with the port in development) in `.env`:
 
 ```dotenv
-SANCTUM_STATEFUL_DOMAINS=localhost:8000,admin.example.com
+SANCTUM_STATEFUL_DOMAINS=localhost:8000,sandbox.test,admin.example.com
 ```
 
 If sign-in fails, the error shown on the login page comes from the API. The [authentication troubleshooting table](https://github.com/kusikusicms/monorepo/tree/main/packages/api/docs/authentication.md#troubleshooting) explains each one.
@@ -81,7 +81,7 @@ npm run test       # Vitest unit tests
 npm run build      # type-check (vue-tsc) and build into public/build
 ```
 
-While `npm run dev` runs, it writes `packages/admin/public/hot`. The shell sees that file and loads the assets from the dev server instead of the published build. The sandbox app installs this package through a symlink, so start the sandbox (`cd apps/sandbox && php artisan serve`) and open `http://localhost:8000/admin`.
+While `npm run dev` runs, it writes `packages/admin/public/hot`. The shell sees that file and loads the assets from the dev server instead of the published build. The sandbox app installs this package through a symlink, so start the sandbox (`cd apps/sandbox && php artisan serve`) and open `http://localhost:8000/admin` or `http://sandbox.test/` if running it using Herd.
 
 **Always run `npm run build` and commit `public/build` with your source changes.** CI rebuilds it and fails if it differs from the committed one.
 
