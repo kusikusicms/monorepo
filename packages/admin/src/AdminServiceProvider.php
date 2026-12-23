@@ -38,6 +38,6 @@ class AdminServiceProvider extends ServiceProvider
         // `composer update` (post-update-cmd), so the assets always match the installed package version.
         $this->publishes([
             __DIR__.'/../public/build' => public_path(Admin::BUILD_DIRECTORY),
-        ], ['kusikusicms-admin-assets', 'laravel-assets']);
+        ], [Admin::PUBLISH_TAG, 'laravel-assets']);
     }
 }

@@ -81,6 +81,58 @@ class SpaShellTest extends TestCase
         ], Admin::runtimeConfig());
     }
 
+    public function test_another_package_can_serve_its_own_build_through_the_shell(): void
+    {
+        $files = new Filesystem;
+        $build = public_path('vendor/acme-admin');
+        $files->ensureDirectoryExists($build);
+        $files->put($build.'/manifest.json', (string) json_encode([
+            'resources/js/library.ts' => ['file' => 'assets/library-1.js', 'src' => 'resources/js/library.ts', 'isEntry' => true],
+        ]));
+
+        config()->set('kusikusicms.admin.assets', [
+            'entry_point' => 'resources/js/library.ts',
+            'build_directory' => '/vendor/acme-admin/',
+        ]);
+
+        try {
+            $this->get('/admin')
+                ->assertOk()
+                ->assertSee('src="http://localhost/vendor/acme-admin/assets/library-1.js"', false)
+                ->assertDontSee('kusikusicms-admin');
+        } finally {
+            $files->deleteDirectory($build);
+        }
+    }
+
+    public function test_the_dev_server_of_another_package_is_used_while_it_runs(): void
+    {
+        $hotFile = (string) tempnam(sys_get_temp_dir(), 'hot');
+        file_put_contents($hotFile, 'http://localhost:5199');
+
+        config()->set('kusikusicms.admin.assets.entry_point', 'resources/js/library.ts');
+        config()->set('kusikusicms.admin.assets.hot_file', $hotFile);
+
+        try {
+            $this->get('/admin')
+                ->assertOk()
+                ->assertSee('src="http://localhost:5199/resources/js/library.ts"', false);
+        } finally {
+            unlink($hotFile);
+        }
+    }
+
+    public function test_missing_assets_of_another_package_show_its_own_publish_tag(): void
+    {
+        config()->set('kusikusicms.admin.assets.build_directory', 'vendor/acme-admin');
+        config()->set('kusikusicms.admin.assets.publish_tag', 'acme-admin-assets');
+
+        $this->get('/admin')
+            ->assertOk()
+            ->assertSee('public/vendor/acme-admin')
+            ->assertSee('vendor:publish --tag=acme-admin-assets');
+    }
+
     public function test_it_explains_how_to_publish_missing_assets_instead_of_failing(): void
     {
         $this->get('/admin')

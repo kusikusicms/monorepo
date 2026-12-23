@@ -17,8 +17,8 @@
 </head>
 <body>
     <h1>Admin assets not published</h1>
-    <p>The KusikusiCMS admin is installed, but its compiled assets are not in <code>public/{{ \KusikusiCMS\Admin\Admin::BUILD_DIRECTORY }}</code>. Publish them with:</p>
-    <pre>php artisan vendor:publish --tag=kusikusicms-admin-assets --force</pre>
+    <p>The KusikusiCMS admin is installed, but its compiled assets are not in <code>public/{{ \KusikusiCMS\Admin\Admin::buildDirectory() }}</code>. Publish them with:</p>
+    <pre>php artisan vendor:publish --tag={{ \KusikusiCMS\Admin\Admin::publishTag() }} --force</pre>
     <p>Then reload this page.</p>
 </body>
 </html>
