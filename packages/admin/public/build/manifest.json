@@ -1,111 +1,115 @@
 {
-  "_Alert-C0bSGvFl.js": {
-    "file": "assets/Alert-C0bSGvFl.js",
+  "_Alert-BoTFZoBt.js": {
+    "file": "assets/Alert-BoTFZoBt.js",
     "name": "Alert",
     "imports": [
       "resources/js/app.ts",
-      "_Button-CTXh01Wc.js",
-      "_usePrefix-BkJt9ug3.js"
+      "_Button-CoyCHxBj.js",
+      "_usePrefix-Dr76XSUT.js"
     ]
   },
-  "_Badge-D9N0zTpU.js": {
-    "file": "assets/Badge-D9N0zTpU.js",
+  "_Badge-6YmAe2ZN.js": {
+    "file": "assets/Badge-6YmAe2ZN.js",
     "name": "Badge",
     "imports": [
       "resources/js/app.ts",
-      "_Button-CTXh01Wc.js"
+      "_Button-CoyCHxBj.js"
     ]
   },
-  "_Button-CTXh01Wc.js": {
-    "file": "assets/Button-CTXh01Wc.js",
+  "_Button-CoyCHxBj.js": {
+    "file": "assets/Button-CoyCHxBj.js",
     "name": "Button",
     "imports": [
       "resources/js/app.ts"
     ]
   },
-  "_DialogTrigger-DP7wjTdB.js": {
-    "file": "assets/DialogTrigger-DP7wjTdB.js",
+  "_DialogTrigger-CEjnZ4uD.js": {
+    "file": "assets/DialogTrigger-CEjnZ4uD.js",
     "name": "DialogTrigger",
     "imports": [
       "resources/js/app.ts",
       "resources/js/layouts/DashboardLayout.vue",
-      "_Input-qXF8BlIe.js",
-      "_Presence-D8l2fhDJ.js"
+      "_Input-C390uhPi.js",
+      "_Presence-D4HoeiNX.js"
     ]
   },
-  "_Input-qXF8BlIe.js": {
-    "file": "assets/Input-qXF8BlIe.js",
+  "_Input-C390uhPi.js": {
+    "file": "assets/Input-C390uhPi.js",
     "name": "Input",
     "imports": [
       "resources/js/app.ts",
-      "_Button-CTXh01Wc.js",
-      "_Presence-D8l2fhDJ.js"
+      "_Button-CoyCHxBj.js",
+      "_Presence-D4HoeiNX.js"
     ]
   },
-  "_Presence-D8l2fhDJ.js": {
-    "file": "assets/Presence-D8l2fhDJ.js",
+  "_Presence-D4HoeiNX.js": {
+    "file": "assets/Presence-D4HoeiNX.js",
     "name": "Presence",
     "imports": [
       "resources/js/app.ts"
     ]
   },
-  "_usePrefix-BkJt9ug3.js": {
-    "file": "assets/usePrefix-BkJt9ug3.js",
+  "_usePrefix-Dr76XSUT.js": {
+    "file": "assets/usePrefix-Dr76XSUT.js",
     "name": "usePrefix",
     "imports": [
       "resources/js/app.ts"
     ]
   },
   "node_modules/@nuxt/ui/dist/runtime/components/Drawer.vue": {
-    "file": "assets/Drawer-C3Kachh5.js",
+    "file": "assets/Drawer-DOCytq9n.js",
     "name": "Drawer",
     "src": "node_modules/@nuxt/ui/dist/runtime/components/Drawer.vue",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.ts",
-      "_DialogTrigger-DP7wjTdB.js",
-      "_Input-qXF8BlIe.js",
-      "_Button-CTXh01Wc.js",
+      "_DialogTrigger-CEjnZ4uD.js",
+      "_Input-C390uhPi.js",
+      "_Button-CoyCHxBj.js",
       "resources/js/layouts/DashboardLayout.vue"
     ]
   },
   "node_modules/@nuxt/ui/dist/runtime/components/Modal.vue": {
-    "file": "assets/Modal-BWYbZ_gk.js",
+    "file": "assets/Modal-BgpWRr-h.js",
     "name": "Modal",
     "src": "node_modules/@nuxt/ui/dist/runtime/components/Modal.vue",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.ts",
-      "_DialogTrigger-DP7wjTdB.js",
-      "_Button-CTXh01Wc.js",
+      "_DialogTrigger-CEjnZ4uD.js",
+      "_Button-CoyCHxBj.js",
       "resources/js/layouts/DashboardLayout.vue"
     ]
   },
   "node_modules/@nuxt/ui/dist/runtime/components/Slideover.vue": {
-    "file": "assets/Slideover-rmT9KNCB.js",
+    "file": "assets/Slideover-DIrFFOHq.js",
     "name": "Slideover",
     "src": "node_modules/@nuxt/ui/dist/runtime/components/Slideover.vue",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.ts",
-      "_DialogTrigger-DP7wjTdB.js",
-      "_Button-CTXh01Wc.js",
+      "_DialogTrigger-CEjnZ4uD.js",
+      "_Button-CoyCHxBj.js",
       "resources/js/layouts/DashboardLayout.vue"
     ]
   },
   "node_modules/@nuxt/ui/dist/runtime/components/Toast.vue": {
-    "file": "assets/Toast-DxkpIO9h.js",
+    "file": "assets/Toast-Cb93x4Y1.js",
     "name": "Toast",
     "src": "node_modules/@nuxt/ui/dist/runtime/components/Toast.vue",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.ts",
-      "_Presence-D8l2fhDJ.js",
-      "_Button-CTXh01Wc.js"
+      "_Presence-D4HoeiNX.js",
+      "_Button-CoyCHxBj.js"
     ]
   },
+  "resources/images/kusikusi_icon.svg": {
+    "file": "assets/kusikusi_icon-dSRqMndW.svg",
+    "src": "resources/images/kusikusi_icon.svg"
+  },
   "resources/js/app.ts": {
-    "file": "assets/app-BZDKeDzg.js",
+    "file": "assets/app-0DnBjOw6.js",
     "name": "app",
     "src": "resources/js/app.ts",
     "isEntry": true,
@@ -116,21 +120,21 @@
       "resources/js/views/DashboardView.vue"
     ],
     "css": [
-      "assets/app-FtJMQPku.css"
+      "assets/app-Di4pfDqD.css"
     ]
   },
   "resources/js/layouts/DashboardLayout.vue": {
-    "file": "assets/DashboardLayout-EnQ-khkE.js",
+    "file": "assets/DashboardLayout-Bt1ChT01.js",
     "name": "DashboardLayout",
     "src": "resources/js/layouts/DashboardLayout.vue",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.ts",
-      "_Badge-D9N0zTpU.js",
-      "_Button-CTXh01Wc.js",
-      "_Input-qXF8BlIe.js",
-      "_Presence-D8l2fhDJ.js",
-      "_usePrefix-BkJt9ug3.js"
+      "_Badge-6YmAe2ZN.js",
+      "_Button-CoyCHxBj.js",
+      "_Input-C390uhPi.js",
+      "_Presence-D4HoeiNX.js",
+      "_usePrefix-Dr76XSUT.js"
     ],
     "dynamicImports": [
       "node_modules/@nuxt/ui/dist/runtime/components/Modal.vue",
@@ -139,29 +143,32 @@
     ]
   },
   "resources/js/views/DashboardView.vue": {
-    "file": "assets/DashboardView-BOUUPbsc.js",
+    "file": "assets/DashboardView-DThR6Km6.js",
     "name": "DashboardView",
     "src": "resources/js/views/DashboardView.vue",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.ts",
-      "_Badge-D9N0zTpU.js",
-      "_Alert-C0bSGvFl.js",
-      "_Button-CTXh01Wc.js",
-      "_usePrefix-BkJt9ug3.js"
+      "_Badge-6YmAe2ZN.js",
+      "_Alert-BoTFZoBt.js",
+      "_Button-CoyCHxBj.js",
+      "_usePrefix-Dr76XSUT.js"
     ]
   },
   "resources/js/views/LoginView.vue": {
-    "file": "assets/LoginView-CDNlnWa2.js",
+    "file": "assets/LoginView-BqJQNi-g.js",
     "name": "LoginView",
     "src": "resources/js/views/LoginView.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_Alert-C0bSGvFl.js",
+      "_Alert-BoTFZoBt.js",
       "resources/js/app.ts",
-      "_Button-CTXh01Wc.js",
-      "_Presence-D8l2fhDJ.js",
-      "_Input-qXF8BlIe.js"
+      "_Button-CoyCHxBj.js",
+      "_Presence-D4HoeiNX.js",
+      "_Input-C390uhPi.js"
+    ],
+    "assets": [
+      "assets/kusikusi_icon-dSRqMndW.svg"
     ]
   }
 }
