@@ -65,7 +65,8 @@ The API prefix is read from `kusikusicms.api.prefix` and the CSRF cookie URL fro
 
 The SPA uses Nuxt UI, which is built on Tailwind CSS v4 and [Reka UI](https://reka-ui.com). The look is controlled by design tokens:
 
-- **Colors:** `ui.colors` in `vite.config.ts` maps the `primary` and `neutral` aliases to Tailwind palettes (currently `emerald` and `slate`).
+- **Colors:** the `brand-*` palettes in `resources/css/app.css`. `ui.colors` in `vite.config.ts` maps each Nuxt UI alias (`primary`, `secondary`, `success`, `info`, `warning`, `error`, `neutral`) to one of them. Shade 500 is used in the light theme and 400 in the dark theme, except `secondary`, `success`, `warning`, `error` and muted text, which use 300 in dark so they stay readable (see the `.dark` block).
+- **Colors of a single theme:** override the `--ui-*` variables in `app.css`, under `:root, .light { ... }` for light and `.dark { ... }` (placed after it) for dark. A variable set for light must also be set in `.dark`, even to keep its default value, because `:root` matches in both themes and overrides the dark values of Nuxt UI. A variable set only in `.dark` does not affect light.
 - **Fonts, radius, other tokens:** `resources/css/app.css`.
 
 Changing the look requires rebuilding the SPA (see Development). It is not configurable from a published application.

@@ -4,8 +4,12 @@
  * Nuxt UI is built on Tailwind CSS v4, so the whole look is driven by Tailwind theme tokens and
  * Nuxt UI CSS variables. This file is the single place to customize it:
  *
- * - Brand colors: change `ui.colors` (primary, neutral) in vite.config.ts, which maps Nuxt UI color
- *   aliases to Tailwind palettes, or define a custom palette in the @theme block below.
+ * - Colors: edit the `brand-*` palettes below. `ui.colors` in vite.config.ts maps each Nuxt UI color
+ *   alias (primary, error, neutral...) to one of them.
+ * - Exceptions for one theme: override a `--ui-*` variable in `:root, .light` or in `.dark`, in that
+ *   order. A variable set for light must also be set in `.dark`, even to keep Nuxt UI's default:
+ *   `:root` matches in both themes and Nuxt UI's own values are in a cascade layer, so an unlayered
+ *   `:root` also wins over its `.dark` values. A variable set only in `.dark` does not affect light.
  * - Fonts, radius and other tokens: override them in @theme or in the :root variables below.
  *
  * See https://ui.nuxt.com/docs/getting-started/theme/design-system for every available token.
@@ -20,7 +24,123 @@
     --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
 }
 
+/*
+ * Color palettes. Nuxt UI uses shade 500 in the light theme and 400 in the dark one, so those two are
+ * the reference brand colors; the other shades are derived from them. Some colors use 300 in dark, see
+ * the `.dark` block at the end.
+ *
+ * - `static` keeps every shade in the build: Nuxt UI references them at runtime, where Tailwind cannot
+ *   see that they are used.
+ * - Do not name a palette like an alias (`success`, `neutral`...): Nuxt UI defines `--color-success-*`
+ *   from the alias itself, so the variables would reference each other.
+ */
+@theme static {
+    /* primary and info */
+    --color-brand-blue-50: #F1FAFF;
+    --color-brand-blue-100: #DBF1FD;
+    --color-brand-blue-200: #B3E1F9;
+    --color-brand-blue-300: #6DC4EF;
+    --color-brand-blue-400: #0099CC;
+    --color-brand-blue-500: #0080AA;
+    --color-brand-blue-600: #006689;
+    --color-brand-blue-700: #00506C;
+    --color-brand-blue-800: #003D53;
+    --color-brand-blue-900: #002A3B;
+    --color-brand-blue-950: #001723;
+
+    /* secondary */
+    --color-brand-orange-50: #FFF6F4;
+    --color-brand-orange-100: #FFE3DC;
+    --color-brand-orange-200: #FFC0B0;
+    --color-brand-orange-300: #FB8062;
+    --color-brand-orange-400: #CC3300;
+    --color-brand-orange-500: #AA2B00;
+    --color-brand-orange-600: #8B2100;
+    --color-brand-orange-700: #701800;
+    --color-brand-orange-800: #581000;
+    --color-brand-orange-900: #410800;
+    --color-brand-orange-950: #2B0200;
+
+    /* success */
+    --color-brand-green-50: #F2FBF7;
+    --color-brand-green-100: #DBF0E7;
+    --color-brand-green-200: #B2DDCB;
+    --color-brand-green-300: #6CBC9E;
+    --color-brand-green-400: #008866;
+    --color-brand-green-500: #007155;
+    --color-brand-green-600: #015B44;
+    --color-brand-green-700: #004936;
+    --color-brand-green-800: #003828;
+    --color-brand-green-900: #00281C;
+    --color-brand-green-950: #00180F;
+
+    /* warning */
+    --color-brand-amber-50: #FCF8F0;
+    --color-brand-amber-100: #F1E9D8;
+    --color-brand-amber-200: #DECDAB;
+    --color-brand-amber-300: #BDA163;
+    --color-brand-amber-400: #886600;
+    --color-brand-amber-500: #715500;
+    --color-brand-amber-600: #5C4400;
+    --color-brand-amber-700: #4A3600;
+    --color-brand-amber-800: #392900;
+    --color-brand-amber-900: #291D00;
+    --color-brand-amber-950: #1A1000;
+
+    /* error */
+    --color-brand-red-50: #FEF6F6;
+    --color-brand-red-100: #FCDCDC;
+    --color-brand-red-200: #EEB1B1;
+    --color-brand-red-300: #CE6A6E;
+    --color-brand-red-400: #880022;
+    --color-brand-red-500: #71001C;
+    --color-brand-red-600: #5F0016;
+    --color-brand-red-700: #500010;
+    --color-brand-red-800: #42000C;
+    --color-brand-red-900: #340008;
+    --color-brand-red-950: #260004;
+
+    /* neutral: text, backgrounds and borders; 900 is the dark theme background */
+    --color-brand-slate-50: #F6F9FA;
+    --color-brand-slate-100: #E5EAEC;
+    --color-brand-slate-200: #C6D0D4;
+    --color-brand-slate-300: #95A7AD;
+    --color-brand-slate-400: #596E75;
+    --color-brand-slate-500: #47585E;
+    --color-brand-slate-600: #34484E;
+    --color-brand-slate-700: #22383F;
+    --color-brand-slate-800: #0F2830;
+    --color-brand-slate-900: #001A22;
+    --color-brand-slate-950: #021015;
+}
+
 :root {
     /* Corner radius used by every Nuxt UI component. */
     --ui-radius: 0.375rem;
+}
+
+/*
+ * Light theme exceptions: an off-white background instead of pure white. Muted areas move from shade 50
+ * to 100 so they still stand out from it. Both are repeated in `.dark` (see the note at the top).
+ */
+:root, .light {
+    --ui-bg: var(--ui-color-neutral-50);
+    --ui-bg-muted: var(--ui-color-neutral-100);
+}
+
+/*
+ * Dark theme exceptions. Shade 400 of these palettes is too dark to read as text on the dark background
+ * (contrast below 4.5:1), and solid buttons use that same dark color for their label, so they use shade
+ * 300 instead. Primary and info are readable at 400 and keep the default.
+ */
+.dark {
+    --ui-secondary: var(--ui-color-secondary-300);
+    --ui-success: var(--ui-color-success-300);
+    --ui-warning: var(--ui-color-warning-300);
+    --ui-error: var(--ui-color-error-300);
+    --ui-text-muted: var(--ui-color-neutral-300);
+
+    /* Nuxt UI's dark defaults, restored because the light block above also matches in dark. */
+    --ui-bg: var(--ui-color-neutral-900);
+    --ui-bg-muted: var(--ui-color-neutral-800);
 }

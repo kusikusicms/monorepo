@@ -44,9 +44,15 @@ export default defineConfig({
                 clientBundle: { scan: true },
             },
             ui: {
+                // Palettes defined in resources/css/app.css (shade 500 in light, 400 in dark).
                 colors: {
-                    primary: 'emerald',
-                    neutral: 'slate',
+                    primary: 'brand-blue',
+                    secondary: 'brand-orange',
+                    success: 'brand-green',
+                    info: 'brand-blue',
+                    warning: 'brand-amber',
+                    error: 'brand-red',
+                    neutral: 'brand-slate',
                 },
             },
         }),
