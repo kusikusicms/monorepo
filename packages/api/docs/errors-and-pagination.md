@@ -24,7 +24,21 @@ Requests outside the prefix keep Laravel's default rendering.
 Packages throw `KusikusiCMS\Api\Support\ApiException($message, $code, $status, $errors)` or map their own exceptions:
 
 ```php
-ApiErrorRenderer::map(RoutePathConflictException::class, 409, 'conflict');
+ApiErrorRenderer::map(LastManagerException::class, 409, 'last_manager');
+```
+
+An optional closure adds `errors` keyed by request field, so a form can show the message next to its input:
+
+```php
+ApiErrorRenderer::map(MyException::class, 409, 'conflict',
+    fn (MyException $e, Request $request) => ['name' => [$e->getMessage()]]);
+```
+
+A slug that is already taken uses it. `errors` names the field that was sent: `contents.{lang}.slug`, `slug` (on `PUT /entities/{id}/contents/{lang}`), `parent_entity_id` or `path`:
+
+```json
+{"message": "The path [/blog] is already used by entity [blog] in language [en].", "code": "conflict",
+ "errors": {"contents.en.slug": ["The path [/blog] is already used by entity [blog] in language [en]."]}}
 ```
 
 ## Pagination

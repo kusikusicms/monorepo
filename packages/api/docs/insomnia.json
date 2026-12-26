@@ -240,6 +240,28 @@
       "metaSortKey": 10
     },
     {
+      "_id": "req_kk_models",
+      "_type": "request",
+      "parentId": "fld_kk010",
+      "name": "Models, fields and languages",
+      "method": "GET",
+      "url": "{{ _.base_url }}{{ _.api }}/models",
+      "description": "What an editor needs to build its forms, from config/kusikusicms/models.php.",
+      "headers": [
+        {
+          "name": "Accept",
+          "value": "application/json"
+        }
+      ],
+      "body": {},
+      "parameters": [],
+      "metaSortKey": 10,
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      }
+    },
+    {
       "_id": "req_kk011",
       "_type": "request",
       "parentId": "fld_kk010",
@@ -348,6 +370,11 @@
         {
           "name": "tag",
           "value": "featured",
+          "disabled": true
+        },
+        {
+          "name": "root",
+          "value": "1",
           "disabled": true
         }
       ],

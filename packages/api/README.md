@@ -52,6 +52,7 @@ A first-party SPA can instead sign in with a session cookie: `GET /sanctum/csrf-
 - Token and SPA cookie authentication through Sanctum, with a shared login throttle.
 - One error envelope `{message, code, errors?}` for every API error.
 - Deny-by-default authorization: writes without a Gate handler or policy return 403.
+- `GET /models` with each model's fields and the content languages, for editors to build their forms.
 - `GET /capabilities` for clients to discover installed packages and features.
 - Hooks for other packages: routes, resource fields, query modifiers, capabilities. `kusikusicms/acl` adds `can` flags and `GET /me/permissions`; `kusikusicms/routes` adds a `route` field and route endpoints.
 

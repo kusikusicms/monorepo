@@ -33,6 +33,9 @@ All keys live under the `kusikusicms.models.*` namespace:
 - `short_id_length` (int, default 10) — length of generated IDs
 - `short_id_max_attempts` (int, default 5) — retries before throwing on collision
 - `default_language` (string, default `en`) — used by content helpers/scopes
+- `languages` (array|null, default `null`) — content languages for editors; the default one is always included
+- `definitions` (array, default `[]`) — label, fields and allowed children of each model, for editors
+- `default_fields` (array, default title and slug) — fields of models without their own
 
 See docs/configuration.md for details.
 

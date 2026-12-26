@@ -15,14 +15,15 @@ Guidance for coding agents working on `kusikusicms/api` (`KusikusiCMS\Api`). Rea
 |---|---|
 | `ApiServiceProvider` | merges `kusikusicms.api`, `Capabilities` singleton, `Gate::after` deny-by-default, routes, own capability, `ApiErrorRenderer`, `AboutCommand` (warns when `auth.spa.guard` is not in `sanctum.guard`) |
 | `Api` | `routes(Closure)` (prefix, middleware, `kusikusicms.api.` names; prepends `ForceJsonResponse` and, with SPA auth, Sanctum's `EnsureFrontendRequestsAreStateful`), `capability()`, `prefix()`, `spaEnabled()` |
-| `Support\ApiErrorRenderer` | `{message, code, errors?}` for requests under the prefix only; `map(exception, status, code)` for package exceptions |
+| `Support\ApiErrorRenderer` | `{message, code, errors?}` for requests under the prefix only; `map(exception, status, code, ?errors)` for package exceptions; the `errors` closure `fn ($e, Request)` returns messages keyed by request field |
 | `Support\ApiException` | throw with a machine `code` and status |
+| `Http\Controllers\ModelsController` | `GET /models`: `ModelDefinitions` of the models package as JSON; descriptive only, writes are not validated against it |
 | `Support\Capabilities`, `Capability` | registry for `GET /capabilities` (same name replaces) |
 | `Support\Pagination` | `perPage()` clamped to `max_per_page` |
 | `Actions\AttemptLogin` | throttle (`login_throttle`, key email+IP, shared by both modes) + credential check through the guard's user provider; 422 `invalid_credentials` |
 | `Actions\IssueToken`, `StartSession`, `Logout` | token issue (expiry), session login (422 `stateful_required` when not from `sanctum.stateful`, session regenerated), logout by mode (`TransientToken` = cookie session) |
 | `Actions\CreateEntity`, `UpdateEntity`, `SaveContents`, `SyncRelation` | writes in transactions through `save()`/`createContents()`/model deletes (events always fire); entity saved before its contents; `ancestor` relations rejected |
-| `Services\EntityQueryBuilder` | maps list params to `EntityBuilder` filters, includes, sort, trashed; applies `EntityQuery` modifiers |
+| `Services\EntityQueryBuilder` | maps list params to `EntityBuilder` filters (`root=1` = no parent), includes, sort, trashed; applies `EntityQuery` modifiers |
 | `Services\EntityQuery` | static query modifiers `fn (EntityBuilder, Request, 'index'\|'show')` |
 | `Http\Resources\EntityResource` (+ `EntityResourceCollection`) | entity shape; `extend($fields, $prepare)`; `prepare` runs once per response (page, tree incl. children, or one entity) using a `WeakMap` |
 | `Http\Requests\*` | validation + `Gate` authorization (`create` on the parent, `update` + `create` on a new parent when moving) |
