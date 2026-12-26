@@ -74,6 +74,7 @@ Root: `composer test`, `composer lint -- --test`, `composer audit`, `composer an
 ## Dependencies
 
 - TypeScript is pinned to 6.x: `vue-tsc` (Volar) does not support TypeScript 7 yet. Revisit when `@volar/typescript` accepts `typescript@7`.
+- `@types/node` is a direct dev dependency because `vue-tsc` also checks `vite.config.ts`, which uses `node:url` and `process`. Without it, `npm run build` fails on a clean install.
 - Node ≥ 22.12 (Vite 8 and Nuxt UI 4). CI uses Node 26.
 
 ## Commits

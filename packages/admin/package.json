@@ -23,6 +23,7 @@
   },
   "devDependencies": {
     "@iconify-json/lucide": "^1.2.165",
+    "@types/node": "^26.6.12",
     "@vitejs/plugin-vue": "^6.1.1",
     "@vue/tsconfig": "^0.9.1",
     "jsdom": "^31.2.0",
