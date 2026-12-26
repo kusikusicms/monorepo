@@ -2,3 +2,14 @@
 /docs export-ignore
 /phpunit.xml export-ignore
 /.gitattributes export-ignore
+# The SPA sources and Node tooling are not needed by applications: they install the compiled
+# public/build. Contributors work on the sources in the monorepo.
+/resources/js export-ignore
+/resources/css export-ignore
+/resources/images export-ignore
+/package.json export-ignore
+/package-lock.json export-ignore
+/vite.config.ts export-ignore
+/tsconfig.json export-ignore
+/auto-imports.d.ts export-ignore
+/components.d.ts export-ignore

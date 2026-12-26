@@ -47,6 +47,8 @@ composer test               # all package suites (root phpunit.xml)
 composer lint               # format with Pint (use `composer lint -- --test` to only check)
 composer analyse            # static analysis with Larastan (PHPStan level 5, with a baseline)
 composer audit              # known vulnerabilities in dependencies
+composer audit --locked --working-dir=apps/sandbox  # same, for the sandbox lock file
+composer audit --locked --working-dir=apps/starter  # same, for the starter lock file (shipped to new projects)
 vendor/bin/phpunit --testsuite models   # a single package
 
 cd apps/sandbox && php artisan test     # integration tests against the local packages
