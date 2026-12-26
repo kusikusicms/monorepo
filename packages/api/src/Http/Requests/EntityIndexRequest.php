@@ -31,6 +31,7 @@ class EntityIndexRequest extends FormRequest
 
         return [
             'model' => ['sometimes', 'string', 'max:255'],
+            'root' => ['sometimes', 'boolean'],
             'child_of' => $id,
             'descendant_of' => $id,
             'ancestor_of' => $id,

@@ -133,6 +133,16 @@ class EntityEndpointsTest extends TestCase
         $this->getJson('/api/v1/entities?sort=bogus')->assertUnprocessable();
     }
 
+    public function test_index_can_list_only_root_entities(): void
+    {
+        $this->seedTree();
+        Entity::query()->create(['id' => 'other-root', 'model' => 'home']);
+
+        $this->getJson('/api/v1/entities?root=1&sort=id')->assertOk()->assertJsonPath('data.*.id', ['other-root', 'root']);
+        $this->getJson('/api/v1/entities?root=0')->assertJsonPath('meta.total', 5);
+        $this->getJson('/api/v1/entities?root=maybe')->assertUnprocessable();
+    }
+
     public function test_tree_lists_and_nested_tree(): void
     {
         $this->seedTree();

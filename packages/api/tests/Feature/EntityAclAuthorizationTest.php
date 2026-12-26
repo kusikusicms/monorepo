@@ -34,6 +34,17 @@ class EntityAclAuthorizationTest extends WithAclTestCase
         $this->getJson('/api/v1/entities/root')->assertForbidden();
     }
 
+    public function test_the_root_filter_respects_view_permissions(): void
+    {
+        Sanctum::actingAs($this->userWith('entities.view.blog.self,descendants'));
+
+        $this->getJson('/api/v1/entities?root=1')->assertOk()->assertJsonPath('data', []);
+
+        Sanctum::actingAs($this->userWith('entities.view'));
+
+        $this->getJson('/api/v1/entities?root=1')->assertOk()->assertJsonPath('data.*.id', ['root']);
+    }
+
     public function test_update_follows_the_policy(): void
     {
         Sanctum::actingAs($this->userWith('entities.view', 'entities.update.post.self'));

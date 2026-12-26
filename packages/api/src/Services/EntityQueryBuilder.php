@@ -10,7 +10,7 @@ use KusikusiCMS\Models\Entity;
 /**
  * Maps the list query parameters of the API to EntityBuilder filters.
  *
- * model, child_of, descendant_of (+depth), ancestor_of, sibling_of, related_by / relating (+kind, tag), live,
+ * model, root, child_of, descendant_of (+depth), ancestor_of, sibling_of, related_by / relating (+kind, tag), live,
  * with_contents (+lang, fields), sort and trashed. Parameters are validated by EntityIndexRequest.
  */
 class EntityQueryBuilder
@@ -123,6 +123,11 @@ class EntityQueryBuilder
         if ($request->filled('model')) {
             $models = $this->list($request->query('model'));
             $query->ofModel(count($models) === 1 ? $models[0] : $models);
+        }
+
+        // Top-level entities. Under acl a user may see a branch but not its root, so the result can be empty.
+        if ($request->boolean('root')) {
+            $query->whereNull('entities.parent_entity_id');
         }
 
         if ($request->filled('child_of')) {
