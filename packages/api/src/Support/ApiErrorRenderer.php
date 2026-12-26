@@ -2,6 +2,7 @@
 
 namespace KusikusiCMS\Api\Support;
 
+use Closure;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Contracts\Debug\ExceptionHandler;
@@ -23,18 +24,24 @@ use Throwable;
  */
 final class ApiErrorRenderer
 {
-    /** @var array<class-string<Throwable>, array{status: int, code: string}> */
+    /** @var array<class-string<Throwable>, array{status: int, code: string, errors: (Closure(Throwable, Request): array<string, array<int, string>>)|null}> */
     private static array $mapped = [];
 
     /**
      * Map a package exception to a status and machine code, for example a routes path conflict to 409 `conflict`.
      * The exception message is used as the error message.
      *
-     * @param  class-string<Throwable>  $exception
+     * `$errors` returns messages keyed by request field, like validation errors, so a form can show the problem
+     * next to its input: fn (MyException $e, Request $request) => ['name' => [$e->getMessage()]].
+     *
+     * @template T of Throwable
+     *
+     * @param  class-string<T>  $exception
+     * @param  (Closure(T, Request): array<string, array<int, string>>)|null  $errors
      */
-    public static function map(string $exception, int $status, string $code): void
+    public static function map(string $exception, int $status, string $code, ?Closure $errors = null): void
     {
-        self::$mapped[$exception] = ['status' => $status, 'code' => $code];
+        self::$mapped[$exception] = ['status' => $status, 'code' => $code, 'errors' => $errors];
     }
 
     /**
@@ -69,7 +76,7 @@ final class ApiErrorRenderer
         $mapped = self::mappingFor($e);
 
         [$status, $code, $message, $errors, $headers] = match (true) {
-            $mapped !== null => [$mapped['status'], $mapped['code'], $e->getMessage(), [], []],
+            $mapped !== null => [$mapped['status'], $mapped['code'], $e->getMessage(), $mapped['errors'] === null ? [] : ($mapped['errors'])($e, $request), []],
             $e instanceof ApiException => [$e->status, $e->errorCode, $e->getMessage(), $e->errors, []],
             $e instanceof ValidationException => [422, 'validation_failed', $e->getMessage(), $e->errors(), []],
             $e instanceof AuthenticationException => [401, 'unauthenticated', 'Unauthenticated.', [], []],
@@ -91,7 +98,7 @@ final class ApiErrorRenderer
     }
 
     /**
-     * @return array{status: int, code: string}|null
+     * @return array{status: int, code: string, errors: (Closure(Throwable, Request): array<string, array<int, string>>)|null}|null
      */
     protected static function mappingFor(Throwable $e): ?array
     {
