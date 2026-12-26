@@ -29,7 +29,7 @@ php artisan k:acl:create-admin
 
 Open `http://localhost:8000` for the website and `http://localhost:8000/admin` to sign in and manage content.
 
-The admin is a prebuilt single-page application: its compiled files are published to `public/vendor/kusikusicms-admin` when the project is created and again after every `composer update`, so it needs no Node. It signs in with a session cookie on the same domain; if you serve the admin from a host other than `APP_URL`, add it to `SANCTUM_STATEFUL_DOMAINS` in `.env`.
+The admin is a prebuilt single-page application: its compiled files are published to `public/vendor/kusikusicms-admin` when the project is created and again after every `composer update`, so it needs no Node. It signs in with a session cookie on the same domain; set `APP_URL` in `.env` to the address you open (with the port in development) and it works without further settings. If you also serve the admin from other hosts, set `SANCTUM_STATEFUL_DOMAINS` to every host, including the `APP_URL` one, because it replaces Sanctum's default list.
 
 ## What's included
 

@@ -40,7 +40,7 @@ The assets are copied to `public/vendor/kusikusicms-admin`. They are also tagged
 
 ### Sanctum settings
 
-The admin's domain must count as "stateful" for Sanctum. On a single domain this works out of the box, because Sanctum adds your `APP_URL` host. Otherwise list the host (with the port in development) in `.env`:
+The admin's domain must count as "stateful" for Sanctum. On a single domain this works out of the box, because Sanctum's default list includes your `APP_URL` host. Otherwise set the list in `.env` (with the port in development). It replaces the default, so include the `APP_URL` host too:
 
 ```dotenv
 SANCTUM_STATEFUL_DOMAINS=localhost:8000,sandbox.test,admin.example.com
