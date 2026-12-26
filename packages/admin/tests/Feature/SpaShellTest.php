@@ -93,6 +93,7 @@ class SpaShellTest extends TestCase
         config()->set('kusikusicms.admin.assets', [
             'entry_point' => 'resources/js/library.ts',
             'build_directory' => '/vendor/acme-admin/',
+            'hot_file' => $build.'/hot',
         ]);
 
         try {

@@ -63,7 +63,7 @@ cd packages/admin && npm run test     # Vitest (jsdom): client, stores, router h
 vendor/bin/phpunit --testsuite admin  # from the monorepo root: provider, routes, shell, publishing
 ```
 
-`SpaShellTest` copies the committed build to the testbench `public/` to render the asset tags and deletes it afterwards.
+`SpaShellTest` copies the committed build to the testbench `public/` to render the asset tags and deletes it afterwards. `TestCase` points `assets.hot_file` to a missing file, so the tests also pass while `npm run dev` runs; a test that replaces the whole `assets` array must set `hot_file` too.
 
 ## Quality gate
 
