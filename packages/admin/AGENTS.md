@@ -65,6 +65,8 @@ vendor/bin/phpunit --testsuite admin  # from the monorepo root: provider, routes
 
 `SpaShellTest` copies the committed build to the testbench `public/` to render the asset tags and deletes it afterwards. `TestCase` points `assets.hot_file` to a missing file, so the tests also pass while `npm run dev` runs; a test that replaces the whole `assets` array must set `hot_file` too.
 
+`vite.config.ts` leaves `laravel-vite-plugin` out when `VITEST` is set, because the plugin throws outside a build when `CI` is set. Run `CI=1 npm run test` to test as GitHub Actions does.
+
 ## Quality gate
 
 Root: `composer test`, `composer lint -- --test`, `composer audit`, `composer analyse -- --no-progress`. In `packages/admin`: `npm run test`, `npm run build` (includes `vue-tsc`) with no diff in `public/build`, and `npm audit --omit=dev`.

@@ -79,7 +79,7 @@ The SPA sources live in this package (`resources/js`, `resources/css`, `resource
 cd packages/admin
 npm install
 npm run dev        # Vite dev server with hot module replacement
-npm run test       # Vitest unit tests
+npm run test       # Vitest unit tests (CI=1 npm run test to run them as CI does)
 npm run build      # type-check (vue-tsc) and build into public/build
 ```
 

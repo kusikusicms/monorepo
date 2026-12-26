@@ -19,7 +19,10 @@ import ui from '@nuxt/ui/vite'
 
 export default defineConfig({
     plugins: [
-        laravel({
+        // Not for unit tests: they need neither the manifest nor the hot file, and the plugin refuses to
+        // run outside a build when CI is set ("You should not run the Vite HMR server in CI"). Vitest sets
+        // VITEST before loading this file.
+        !process.env.VITEST && laravel({
             input: ['resources/js/app.ts'],
             publicDirectory: 'public',
             buildDirectory: 'build',
