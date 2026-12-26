@@ -40,7 +40,7 @@ class ExtensionHooksTest extends TestCase
             ->assertJsonPath('data.api.auth.modes', ['token', 'session'])
             ->assertJsonPath('data.api.auth.csrf_cookie_url', '/sanctum/csrf-cookie')
             ->assertJsonPath('data.packages.0.name', 'api')
-            ->assertJsonPath('data.packages.0.features', ['entities', 'contents', 'relations', 'tree', 'auth.tokens', 'auth.session']);
+            ->assertJsonPath('data.packages.0.features', ['entities', 'contents', 'relations', 'tree', 'models', 'auth.tokens', 'auth.session']);
     }
 
     public function test_packages_can_register_capabilities(): void

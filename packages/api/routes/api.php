@@ -9,6 +9,7 @@ use KusikusiCMS\Api\Http\Controllers\EntityController;
 use KusikusiCMS\Api\Http\Controllers\EntityRelationsController;
 use KusikusiCMS\Api\Http\Controllers\EntityTreeController;
 use KusikusiCMS\Api\Http\Controllers\MeController;
+use KusikusiCMS\Api\Http\Controllers\ModelsController;
 use KusikusiCMS\Api\Http\Controllers\SessionController;
 
 Route::get('capabilities', CapabilitiesController::class)->middleware('throttle:60,1')->name('capabilities');
@@ -22,6 +23,8 @@ if (Api::spaEnabled()) {
 Route::middleware((array) config('kusikusicms.api.auth_middleware'))->group(function () {
     Route::post('auth/logout', [AuthController::class, 'logout'])->name('auth.logout');
     Route::get('me', [MeController::class, 'show'])->name('me');
+
+    Route::get('models', ModelsController::class)->name('models');
 
     Route::get('entities', [EntityController::class, 'index'])->name('entities.index');
     Route::post('entities', [EntityController::class, 'store'])->name('entities.store');
