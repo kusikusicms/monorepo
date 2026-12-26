@@ -48,6 +48,18 @@ jobs:
       - name: Audit Composer dependencies
         run: composer audit
 
+      # The apps have their own lock files. The starter's ships with the template, so new projects install
+      # exactly those versions. --locked reads composer.lock, so it needs no vendor folder and also catches
+      # a vulnerable lock file that the starter job misses, because that job resolves fresh versions.
+      - name: Audit the apps' lock files
+        run: |
+          status=0
+          for app in apps/sandbox apps/starter; do
+            echo "== $app"
+            composer audit --locked --working-dir="$app" || status=1
+          done
+          exit $status
+
       - name: Check code style (Pint)
         run: composer lint -- --test
 

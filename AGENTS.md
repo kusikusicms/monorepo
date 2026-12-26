@@ -97,7 +97,7 @@ PHP/Composer:
 - Code style: `composer lint` (Pint); CI runs `composer lint -- --test`
 - Static analysis: `composer analyse` (Larastan/PHPStan level 5, `phpstan.neon` + `phpstan-baseline.neon`). New code must not add errors; do not grow the baseline. Larastan boots its analysis app from the root `testbench.yaml`: list there any package provider that registers views, so namespaced view names (`kusikusicms-admin::app`) satisfy Larastan's `view-string` check (run `vendor/bin/phpstan clear-result-cache` after changing it).
 - Tests for all packages: `composer test`
-- Dependency audit: `composer audit` and `npm audit --omit=dev`
+- Dependency audit: `composer audit` and `npm audit --omit=dev`. The apps have their own lock files, also audited in CI: `composer audit --locked --working-dir=apps/sandbox` and `--working-dir=apps/starter`. Without `--locked` Composer audits the installed `vendor`, which can be older than the lock file (then run `composer install`). Fix advisories with a targeted `composer update <packages> --with-dependencies` in the root and both apps.
 - Validate a composer file: `composer validate --strict --no-check-lock --no-check-publish --working-dir=<dir>`
 
 Laravel app (in `apps/sandbox/`):
