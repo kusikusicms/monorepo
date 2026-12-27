@@ -156,6 +156,6 @@ jobs:
         run: |
           if ! git diff --exit-code --stat -- public/build components.d.ts auto-imports.d.ts \
             || [ -n "$(git status --porcelain -- public/build)" ]; then
-            echo "::error::packages/admin/public/build is out of date. Run 'npm run build' in packages/admin and commit the result."
+            echo "::error::packages/admin/public/build is out of date. Run 'npm ci && npm run build' in packages/admin and commit the result."
             exit 1
           fi

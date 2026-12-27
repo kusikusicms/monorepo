@@ -101,7 +101,7 @@ npm run build      # type-check (vue-tsc) and build into public/build
 
 While `npm run dev` runs, it writes `packages/admin/public/hot`. The shell sees that file and loads the assets from the dev server instead of the published build. The sandbox app installs this package through a symlink, so start the sandbox (`cd apps/sandbox && php artisan serve`) and open `http://localhost:8000/admin` or `http://sandbox.test/` if running it using Herd.
 
-**Always run `npm run build` and commit `public/build` with your source changes.** CI rebuilds it and fails if it differs from the committed one.
+**Always run `npm ci && npm run build` and commit `public/build` with your source changes.** CI rebuilds it and fails if it differs from the committed one. `npm ci` matters: the output depends on the exact installed versions and folders, so a `node_modules` made by pnpm or Yarn, or older than `package-lock.json`, gives a different build. Stop `npm run dev` first, because `npm ci` replaces `node_modules`.
 
 Source layout:
 
