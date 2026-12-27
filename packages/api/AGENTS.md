@@ -36,6 +36,7 @@ Guidance for coding agents working on `kusikusicms/api` (`KusikusiCMS\Api`). Rea
 - **Never use mass writes** for entities, contents or relations; route syncing and the acl guard rely on model events.
 - **Errors**: only requests under the prefix are rendered by api; keep codes stable (clients depend on them).
 - **SPA auth**: never open CORS to `*`; the stateful middleware is added only when `auth.spa.enabled`; `/auth/session` only for stateful requests; regenerate on login, invalidate on logout.
+- **Keep the Insomnia collection current**: any change to the endpoints (routes, parameters, request bodies or responses), including those contributed by `acl` and `routes`, must also update `docs/insomnia.json`. Add optional query parameters as disabled, and use the environment variables instead of fixed ids.
 - Hooks are static: tests must call `EntityResource::flushExtensions()` and `EntityQuery::flush()`.
 
 ## Tests

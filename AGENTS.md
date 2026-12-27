@@ -149,6 +149,7 @@ Note: Paths may require `cd apps/sandbox` before artisan commands.
 6. Document
    - Update `README.md` (or package-level docs) if public behavior changes.
    - Update `AGENTS.md` with the new design decisions and implementation details.
+   - Any change to the API endpoints (routes, parameters, request bodies or responses), in `api` or contributed by another package, must also update the Insomnia collection, `packages/api/docs/insomnia.json`.
    - Add inline PHPDoc for new/complex methods.
 
 ---
