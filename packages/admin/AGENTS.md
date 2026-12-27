@@ -69,7 +69,7 @@ vendor/bin/phpunit --testsuite admin  # from the monorepo root: provider, routes
 
 ## Quality gate
 
-Root: `composer test`, `composer lint -- --test`, `composer audit`, `composer analyse -- --no-progress`. In `packages/admin`: `npm run test`, `npm run build` (includes `vue-tsc`) with no diff in `public/build`, and `npm audit --omit=dev`.
+Root: `composer test`, `composer lint -- --test`, `composer audit` (nothing introduced by the change), `composer analyse -- --no-progress`. In `packages/admin`: `npm run test`, `npm run build` (includes `vue-tsc`) with no diff in `public/build`, and `npm audit --omit=dev`.
 
 ## Dependencies
 

@@ -31,7 +31,8 @@ jobs:
       - name: Review dependency changes
         uses: actions/dependency-review-action@v5.0.1
         with:
-          fail-on-severity: high
+          # The only vulnerability check on pull requests (see audit.yml), so it is stricter than "high".
+          fail-on-severity: moderate
 
   codeql:
     name: CodeQL (GitHub Actions workflows)

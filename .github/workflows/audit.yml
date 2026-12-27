@@ -1,0 +1,78 @@
+name: Dependency audit
+run-name: "Dependency audit: ${{ github.event.head_commit.message || format('{0} on {1}', github.event_name, github.ref_name) }}"
+
+# Checks every lock file of the monorepo against the advisories known today.
+#
+# It deliberately does not run on pull requests. The result depends on when it runs, not on what a PR
+# changes: one new advisory would turn every open PR red, including those that fix part of the problem.
+# Pull requests are covered by `dependency-review` (security.yml), which only fails for the
+# vulnerabilities that the PR itself adds.
+#
+# A failure here means `main` needs a dependency update. It also blocks releases: release.yml calls this
+# workflow before publishing.
+on:
+  push:
+    branches: [ main ]
+  # Advisories are published at any time, so main is checked daily even when nothing changes.
+  schedule:
+    - cron: '17 5 * * *'
+  workflow_call:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# No `concurrency` group on purpose: a run called by a release could be cancelled by a push to main.
+
+jobs:
+  composer:
+    name: Composer audit
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          coverage: none
+
+      # --locked reads composer.lock, so no install is needed. The apps have their own lock files, and the
+      # starter's ships with the template: new projects install exactly those versions.
+      # Every project is audited before failing, so one run reports everything that needs an update.
+      - name: Audit the lock files
+        run: |
+          status=0
+          for project in . apps/sandbox apps/starter; do
+            echo "== $project"
+            if ! composer audit --locked --working-dir="$project"; then
+              echo "::error file=$project/composer.lock::composer audit failed for $project"
+              status=1
+            fi
+          done
+          exit $status
+
+  npm:
+    name: npm audit
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Setup Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: '26'
+
+      - name: Audit the production dependencies
+        run: |
+          status=0
+          for project in . packages/admin; do
+            echo "== $project"
+            if ! npm audit --omit=dev --package-lock-only --prefix "$project"; then
+              echo "::error file=$project/package-lock.json::npm audit failed for $project"
+              status=1
+            fi
+          done
+          exit $status

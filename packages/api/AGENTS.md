@@ -47,7 +47,7 @@ Matrix: `TestCase` (models + api, no acl: deny-by-default path), `WithAclTestCas
 
 ## Quality gate
 
-`composer test`, `composer lint -- --test`, `composer audit`, `composer analyse -- --no-progress` (do not grow `phpstan-baseline.neon`).
+`composer test`, `composer lint -- --test`, `composer audit` (nothing introduced by the change), `composer analyse -- --no-progress` (do not grow `phpstan-baseline.neon`).
 
 ## Commits
 

@@ -1,6 +1,8 @@
 name: CI
 run-name: "CI: ${{ github.event.pull_request.title || github.event.head_commit.message }}"
 
+# Tests and static checks only. Dependency audits live in audit.yml, because a new advisory must not stop
+# the tests of an unrelated pull request.
 on:
   push:
     branches: [ main, master ]
@@ -45,21 +47,6 @@ jobs:
       - name: Install root dependencies
         run: composer install --no-interaction --no-progress --prefer-dist
 
-      - name: Audit Composer dependencies
-        run: composer audit
-
-      # The apps have their own lock files. The starter's ships with the template, so new projects install
-      # exactly those versions. --locked reads composer.lock, so it needs no vendor folder and also catches
-      # a vulnerable lock file that the starter job misses, because that job resolves fresh versions.
-      - name: Audit the apps' lock files
-        run: |
-          status=0
-          for app in apps/sandbox apps/starter; do
-            echo "== $app"
-            composer audit --locked --working-dir="$app" || status=1
-          done
-          exit $status
-
       - name: Check code style (Pint)
         run: composer lint -- --test
 
@@ -101,6 +88,9 @@ jobs:
       # The starter requires kusikusicms/* ^13.0 from Packagist. To test it against the
       # packages of this commit, a temporary composer.ci.json adds a path repository that
       # reports version 13.99.0. Nothing is committed to apps/starter.
+      # `composer update` refuses versions with known advisories, so an advisory without a fix would fail
+      # this job on every PR. Only that policy is turned off here (not --no-blocking, which disables all of
+      # them): this job tests compatibility, and audit.yml reports advisories.
       - name: Install starter against the local packages
         working-directory: apps/starter
         env:
@@ -120,7 +110,7 @@ jobs:
                 "kusikusicms/api": "13.99.0"
               }
             }
-          }]' composer.json > composer.ci.json
+          }] | .config.policy.advisories.block = false' composer.json > composer.ci.json
           composer update --no-interaction --no-progress --prefer-dist
 
       - name: Run starter tests
@@ -133,25 +123,6 @@ jobs:
           cp -n .env.example .env
           php artisan key:generate
           php artisan test --colors=always
-
-  npm-audit:
-    name: npm audit
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v7
-
-      - name: Setup Node
-        uses: actions/setup-node@v7
-        with:
-          node-version: '26'
-          cache: npm
-
-      - name: Install dependencies
-        run: npm ci --ignore-scripts --no-fund
-
-      - name: Audit production dependencies
-        run: npm audit --omit=dev
 
   admin-spa:
     name: Admin SPA
@@ -172,9 +143,6 @@ jobs:
 
       - name: Install dependencies
         run: npm ci --no-fund
-
-      - name: Audit production dependencies
-        run: npm audit --omit=dev
 
       - name: Unit tests (Vitest)
         run: npm run test
