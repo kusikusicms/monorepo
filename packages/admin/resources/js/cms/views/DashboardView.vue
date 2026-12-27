@@ -38,7 +38,7 @@ onMounted(async () => {
             <div class="space-y-6">
                 <div>
                     <h2 class="text-lg font-semibold text-highlighted">Welcome, {{ auth.user?.name ?? auth.user?.email }}</h2>
-                    <p class="text-muted">Content management screens are coming next.</p>
+                    <ULink :to="{ name: 'content' }" class="text-primary">Manage the content of your site</ULink>
                 </div>
 
                 <UAlert v-if="error" color="error" variant="subtle" icon="i-lucide-circle-alert" :title="error" />

@@ -5,7 +5,7 @@
 
 The KusikusiCMS admin is a single-page application (Vue 3 + [Nuxt UI](https://ui.nuxt.com)) for managing content. It is served by your Laravel application at `/admin` and talks to the [`kusikusicms/api`](https://github.com/kusikusicms/monorepo/tree/main/packages/api) JSON API. It ships **prebuilt**, so your application does not need Node to use it.
 
-Status: foundation. Sign-in, sign-out and the dashboard layout work. The content, media and access screens come next.
+Status: sign-in and the **Content** section (browse, edit and create entities) work. The media and access screens come next, and so do moving, deleting and reordering entities.
 
 - Namespace: `KusikusiCMS\Admin`
 - Service provider: `KusikusiCMS\Admin\AdminServiceProvider` (auto-discovered)
@@ -47,6 +47,22 @@ SANCTUM_STATEFUL_DOMAINS=localhost:8000,sandbox.test,admin.example.com
 ```
 
 If sign-in fails, the error shown on the login page comes from the API. The [authentication troubleshooting table](https://github.com/kusikusicms/monorepo/tree/main/packages/api/docs/authentication.md#troubleshooting) explains each one.
+
+## Content
+
+**Content** opens the entity with id `home` and model `Home`: its editor, and a table of the entities inside it. Open one to get its **Edit** and **Children** tabs.
+
+- **The admin requires that entity.** Without it, Content shows an error and the rest of the admin keeps working. New projects made with `kusikusicms/starter` already have it. In other projects create it once, in a seeder or in tinker:
+
+  ```php
+  Entity::create(['id' => 'home', 'model' => 'Home'])->createContents(['title' => 'Home']);
+  ```
+
+- **Only the tree under `home` appears here.** Other root entities (for example `categories`) are not listed: each gets its own section, see [Adding a section for another root](#adding-a-section-for-another-root).
+- **Fields, labels, languages and which models can be created inside each one** come from `config/kusikusicms/models.php` (`definitions`, `default_fields`, `languages`). See the [models configuration](https://github.com/kusikusicms/monorepo/tree/main/packages/models/docs/configuration.md). A stored field that is missing from the definition is still shown, so it can be edited.
+- **New entities are drafts.** Turn on **Published** to make them public between their dates, which are in the browser's time zone.
+- **Saving sends only what changed**, in every language at once. If two people change the same field, the last one to save wins.
+- **Permissions** come from `kusikusicms/acl`. Users who may not view `home` get a list of the entities under it that they may view.
 
 ## Configuration
 
@@ -92,7 +108,8 @@ Source layout:
 | Path | Purpose |
 |---|---|
 | `resources/js/app.ts` | Entry point: assembles the core, the CMS module and the logo |
-| `resources/js/cms/` | The generic CMS module: `index.ts` lists its pages and menu entries, `views/` holds the pages |
+| `resources/js/cms/` | The generic CMS module: `index.ts` lists its pages and menu entries, `views/` holds the pages, `components/` their parts and `stores/` their state |
+| `resources/js/cms/entityTree.ts` | `entityTreeRoute()`: a section that manages the tree under one root entity |
 | `resources/js/core/` | What any admin needs. It never imports files outside itself (`boundary.test.ts` checks it) |
 | `resources/js/core/createAdminApp.ts` | Creates the app from a list of modules, with Pinia, the router and Nuxt UI |
 | `resources/js/core/module.ts` | The `AdminModule` contract: `routes` and `navigation` |
@@ -103,6 +120,24 @@ Source layout:
 | `resources/js/core/layouts/`, `core/views/` | The dashboard layout and the login page |
 
 To add a page to the generic admin, create it in `cms/views/` and add its route and menu entry to `cms/index.ts`.
+
+### Adding a section for another root
+
+Content is one use of a reusable page. To manage another root entity, add a route and a menu entry to the module:
+
+```ts
+import { entityTreeRoute } from './entityTree'
+
+routes: [
+    entityTreeRoute({
+        path: 'categories',
+        name: 'categories',
+        title: 'Categories',
+        root: { id: 'categories', model: 'Categories' },
+    }),
+],
+navigation: [{ label: 'Categories', icon: 'i-lucide-tags', to: { name: 'categories' } }],
+```
 
 ### Building a specialized admin
 

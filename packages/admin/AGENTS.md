@@ -8,7 +8,7 @@ Guidance for coding agents working on `kusikusicms/admin` (`KusikusiCMS\Admin`).
 - The SPA is a pure API client of `kusikusicms/api`. **No business logic or authorization in this package**: every read and write goes through the API, which authorizes with `Gate` (acl policies). If the admin needs data or an action the API lacks, add it to `api` (or the owning package's `src/Api/`), not here.
 - PHP side: only the shell controller, routes, views, config and asset publishing. Requires `api` (hard dependency: the admin is useless without it).
 - The SPA is split into `resources/js/core` (reusable by any admin) and `resources/js/cms` (the generic CMS screens, one `AdminModule`). Planned specialized admins (comics, museums) reuse the core and ship their own prebuilt SPA; one installation serves one admin.
-- Status: foundation (login, logout, layout, dashboard). Entity, media and access screens are future work.
+- Status: login, layout, dashboard and the Content section (browse, edit, create). Not built: media and access screens, moving, deleting and reordering entities, relations, rich text, a tree view.
 
 ## Class and file map
 
@@ -21,6 +21,12 @@ Guidance for coding agents working on `kusikusicms/admin` (`KusikusiCMS\Admin`).
 | `resources/views/app.blade.php`, `missing-assets.blade.php` | the SPA shell and the "publish the assets" page |
 | `resources/js/app.ts` | entry file, only assembles: `createAdminApp({ modules: [cmsModule], logo }).mount('#app')` |
 | `resources/js/cms/index.ts` | `cmsModule`: routes and navigation of the generic CMS; pages in `cms/views/` |
+| `resources/js/cms/entityTree.ts` | `entityTreeRoute({ path, name, title, root, setupHint })`: the route of a section managing the tree under one root entity |
+| `resources/js/cms/views/EntityTreeView.vue` | that section's page: breadcrumbs, editor, children table and the error states |
+| `resources/js/cms/composables/useEntityPage.ts` | loads the entity and its ancestors and decides the page state (`missing-root`, `restricted-root`, `not-found`, ...) |
+| `resources/js/cms/components/` | `EntityEditor` (draft, PATCH with the changes, unsaved-changes guard), `EntityTable` (server-side sort and pages over any entity list endpoint), `CreateEntityModal`, `EntityStatus` |
+| `resources/js/cms/stores/models.ts` | `GET /models` once: `definition(name)`, `childrenOf(name)`, `languages`, `defaultLanguage` |
+| `resources/js/cms/entities.ts`, `types.ts` | pure helpers (titles, drafts and their changes, dates, slugs, API errors) and the API types |
 | `resources/js/core/createAdminApp.ts` | merges the modules, installs Pinia + reset plugin, provides `AdminUi`, router, Nuxt UI; does not mount |
 | `resources/js/core/module.ts` | `AdminModule` (`routes`, `navigation`), `mergeModules()`, `useAdminUi()` (menu and logo for core components) |
 | `resources/js/core/config.ts` | reads `window.KusikusiAdmin` with defaults |
@@ -47,6 +53,19 @@ Guidance for coding agents working on `kusikusicms/admin` (`KusikusiCMS\Admin`).
 - **Every store must be reset on logout.** Define stores as setup stores with JSON-serializable state; the reset plugin restores the initial snapshot. Do not keep user data outside Pinia (module-level variables) where it would survive a logout.
 - **Redirects after login go through `safeRedirect()`** (internal paths only).
 - Keep the catch-all route inside the prefix and last.
+
+## Content section: design decisions
+
+- **Content starts at the entity `home` of model `Home`**, fixed in `cms/index.ts`; it never lists the root entities. Other roots (`categories`, menus) get their own section and menu entry with `entityTreeRoute()`. An entity of another tree is "not found" in the section. The API's `root=1` filter is not used by the admin.
+- **A missing `home` (404, or another model) and a forbidden one (403) are different states.** Missing: an error saying what the admin requires and how to create it. Forbidden: a flat list from `GET /entities?descendant_of=home`, which the API filters by permission.
+- **`isOutsideTree()` trusts only a visible top.** `GET /entities/{id}/ancestors` leaves out ancestors the user may not view, so a top ancestor that still has a parent proves nothing and the entity is shown.
+- **The root shows its editor and its children together; other entities use Edit and Children tabs** (`?tab=children`, so Back returns to the list). Both parts stay mounted, so switching tabs keeps unsaved changes. Models with `children: []` have no table.
+- **The editor sends only changed fields** in one `PATCH`, which the API applies atomically. There is no conflict detection: the last save wins.
+- **Fields come from the model definition plus any stored field without one** (`editableFields()`), so a config change never hides content. Unknown field types are text inputs.
+- **API errors are matched by key** (`contents.{lang}.{field}`, `publish_at`): shown at the field, with the language tab marked. Errors for no visible field go to the alert on top.
+- **The `can` flags only hide controls**; without them (`acl` contributing nothing) everything is offered and the API decides.
+- **No "updated" column:** editing contents does not touch the entity's `updated_at`.
+- `@vue/test-utils` is not installed: keep logic in `entities.ts`, composables and stores, where it is tested.
 
 ## Adding a page
 
