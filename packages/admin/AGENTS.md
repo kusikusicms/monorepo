@@ -69,11 +69,11 @@ vendor/bin/phpunit --testsuite admin  # from the monorepo root: provider, routes
 
 ## Quality gate
 
-Root: `composer test`, `composer lint -- --test`, `composer audit`, `composer analyse -- --no-progress`. In `packages/admin`: `npm run test`, `npm run build` (includes `vue-tsc`) with no diff in `public/build`, and `npm audit --omit=dev`.
+Root: `composer test`, `composer lint -- --test`, `composer audit` (nothing introduced by the change), `composer analyse -- --no-progress`. In `packages/admin`: `npm run test`, `npm run build` (includes `vue-tsc`) with no diff in `public/build`, and `npm audit --omit=dev`.
 
 ## Dependencies
 
-- TypeScript is pinned to 6.x: `vue-tsc` (Volar) does not support TypeScript 7 yet. Revisit when `@volar/typescript` accepts `typescript@7`.
+- TypeScript is pinned to 6.x: `vue-tsc` (Volar) does not support TypeScript 7 yet. Dependabot ignores TypeScript major versions for this reason (`ignore` in the root `.github/dependabot.yml`). Revisit when `@volar/typescript` accepts `typescript@7`, and remove that rule in the same change.
 - `@types/node` is a direct dev dependency because `vue-tsc` also checks `vite.config.ts`, which uses `node:url` and `process`. Without it, `npm run build` fails on a clean install.
 - Node ≥ 22.12 (Vite 8 and Nuxt UI 4). CI uses Node 26.
 

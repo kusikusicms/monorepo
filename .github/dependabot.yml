@@ -12,6 +12,12 @@ updates:
       prefix: chore
       include: scope
     groups:
+      # Groups apply to version updates by default. This one puts all security fixes in one PR, so they are
+      # merged together instead of one advisory at a time.
+      composer-security:
+        applies-to: security-updates
+        patterns:
+          - '*'
       composer-minor-and-patch:
         update-types:
           - minor
@@ -28,7 +34,17 @@ updates:
     commit-message:
       prefix: chore
       include: scope
+    ignore:
+      # vue-tsc (Volar) does not support TypeScript 7 yet, so the admin build fails with it. Remove this when
+      # @volar/typescript accepts typescript@7. `update-types` only limits version updates, not security ones.
+      - dependency-name: typescript
+        update-types:
+          - version-update:semver-major
     groups:
+      npm-security:
+        applies-to: security-updates
+        patterns:
+          - '*'
       npm-minor-and-patch:
         update-types:
           - minor

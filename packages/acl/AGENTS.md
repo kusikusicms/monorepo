@@ -86,7 +86,7 @@ API contribution tests live in `tests/Api` (`ApiTestCase` loads Sanctum and the 
 
 ## Quality gate
 
-Before a change is done: `composer test`, `composer lint -- --test`, `composer audit` and `composer analyse -- --no-progress` (do not grow `phpstan-baseline.neon`).
+Before a change is done: `composer test`, `composer lint -- --test`, `composer audit` (nothing introduced by the change) and `composer analyse -- --no-progress` (do not grow `phpstan-baseline.neon`).
 
 ## Commits
 

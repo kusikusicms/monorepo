@@ -13,6 +13,11 @@ on:
         type: boolean
         required: false
         default: false
+      ignore_audit:
+        description: 'Release even if the dependency audit fails (for an advisory that has no fix yet).'
+        type: boolean
+        required: false
+        default: false
 
 permissions:
   contents: read
@@ -63,9 +68,19 @@ jobs:
           echo "projects=$(jq -c '[.projects[] | select(.publish)]' monorepo.json)" >> "$GITHUB_OUTPUT"
           echo "organization=$(jq -r '.organization' monorepo.json)" >> "$GITHUB_OUTPUT"
 
+  # Known vulnerabilities do not block pull requests, so this is where they are stopped.
+  audit:
+    name: Dependency audit
+    uses: ./.github/workflows/audit.yml
+
   release:
     name: semantic-release
-    needs: plan
+    needs: [plan, audit]
+    # A failed audit blocks a real release unless ignore_audit is set. Dry runs publish nothing, so they
+    # still show the preview.
+    if: >-
+      !cancelled() && needs.plan.result == 'success' &&
+      (needs.audit.result == 'success' || inputs.dry_run || inputs.ignore_audit)
     runs-on: ubuntu-latest
     outputs:
       released: ${{ steps.version.outputs.released }}
@@ -128,7 +143,11 @@ jobs:
   publish:
     name: Publish ${{ matrix.project.name }}
     needs: [plan, release]
-    if: ${{ needs.release.outputs.released == 'true' && needs.plan.outputs.projects != '[]' }}
+    # `!cancelled()` replaces the implicit success(), which also looks at the audit job and would skip
+    # publishing after a release made with ignore_audit.
+    if: >-
+      !cancelled() && needs.release.result == 'success' &&
+      needs.release.outputs.released == 'true' && needs.plan.outputs.projects != '[]'
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false

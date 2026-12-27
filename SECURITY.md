@@ -25,4 +25,7 @@ You can expect an acknowledgement within a few days. Once a fix is ready we will
 
 ## Automated checks
 
-The repository runs Dependabot, `composer audit`, `npm audit`, dependency review on pull requests, CodeQL for the workflow files and OpenSSF Scorecard.
+- **Pull requests**: dependency review blocks changes that add a dependency with a known vulnerability (`moderate` or higher).
+- **`main`**: `composer audit` and `npm audit` check every lock file on each push and daily.
+- **Releases**: the same audit must pass before publishing. A maintainer can override it only by choosing to, for an advisory that has no fix yet.
+- Dependabot, CodeQL for the workflow files and OpenSSF Scorecard also run.
