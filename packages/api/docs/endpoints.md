@@ -12,6 +12,28 @@ All paths are under the configured prefix (`/api/v1`). Every route except `capab
 | POST | `/auth/logout` | Revokes the token or ends the session |
 | GET | `/me` | The signed-in user |
 
+## Models
+
+`GET /models` tells an editor how to build its forms. Any signed-in user can read it. It comes from `definitions`, `languages`, `default_language` and `default_fields` in `config/kusikusicms/models.php` (see the [models configuration](https://github.com/kusikusicms/monorepo/tree/main/packages/models/docs/configuration.md#describing-models-for-editors)):
+
+```json
+{
+  "data": [{
+    "name": "Page", "label": "Page",
+    "fields": [{"name": "title", "type": "text", "label": "Title", "help": null}],
+    "children": ["Page"]
+  }],
+  "meta": {
+    "languages": ["en", "es"], "default_language": "en",
+    "default_fields": [{"name": "title", "type": "text", "label": "Title", "help": null}]
+  }
+}
+```
+
+- An entity whose `model` is not in `data` uses `meta.default_fields`. It may also have stored contents that no field describes.
+- `children: null` means any model can be created inside; `[]` means none. This guides editors: the API does not enforce it.
+- Field types are `text`, `textarea` and `slug`, or the application's own. Treat unknown types as `text`.
+
 ## Entities
 
 | Method | Path | Authorization |
@@ -38,6 +60,7 @@ All paths are under the configured prefix (`/api/v1`). Every route except `capab
 | Parameter | Effect |
 |---|---|
 | `model` | `page` or `page,post` |
+| `root=1` | Only entities without a parent. With acl it can be empty for users who may view a branch but not its root |
 | `child_of`, `descendant_of` (+`depth`), `ancestor_of`, `sibling_of` | Tree filters |
 | `related_by`, `relating` (+`kind`, `tag`) | Relation filters (ancestor relations are excluded unless `kind` is given) |
 | `live=1` | Published and inside the publish window |

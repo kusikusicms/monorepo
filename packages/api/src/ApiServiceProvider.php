@@ -37,7 +37,7 @@ class ApiServiceProvider extends ServiceProvider
 
         Api::routes(fn () => require __DIR__.'/../routes/api.php');
 
-        $features = ['entities', 'contents', 'relations', 'tree', 'auth.tokens'];
+        $features = ['entities', 'contents', 'relations', 'tree', 'models', 'auth.tokens'];
 
         if (Api::spaEnabled()) {
             $features[] = 'auth.session';

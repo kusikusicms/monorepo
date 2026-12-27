@@ -12,7 +12,7 @@ When [`kusikusicms/api`](../../api/README.md) is installed, routes adds to it (d
 | DELETE | `/routes/{routeId}` | Ability `kusikusicms.routes.delete`. Primary routes follow the slug and return 409 |
 | GET | `/routes/resolve?path=/about.rss` | Route, format, HTTP status and `redirect_to` for redirects |
 
-- `RoutePathConflictException` renders as `409 {code: "conflict"}`.
+- `RoutePathConflictException` renders as `409 {code: "conflict", errors}`. `errors` names the request field behind the conflict: `contents.{lang}.slug`, `slug`, `parent_entity_id` or `path`. It is left out when no sent field explains it.
 - The capability `routes` with the features `route-field`, `entity-routes`, `resolve`.
 
 ## Authorization

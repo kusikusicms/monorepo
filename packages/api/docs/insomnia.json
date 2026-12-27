@@ -240,6 +240,28 @@
       "metaSortKey": 10
     },
     {
+      "_id": "req_kk_models",
+      "_type": "request",
+      "parentId": "fld_kk010",
+      "name": "Models, fields and languages",
+      "method": "GET",
+      "url": "{{ _.base_url }}{{ _.api }}/models",
+      "description": "What an editor needs to build its forms, from config/kusikusicms/models.php.",
+      "headers": [
+        {
+          "name": "Accept",
+          "value": "application/json"
+        }
+      ],
+      "body": {},
+      "parameters": [],
+      "metaSortKey": 10,
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      }
+    },
+    {
       "_id": "req_kk011",
       "_type": "request",
       "parentId": "fld_kk010",
@@ -303,6 +325,11 @@
         {
           "name": "trashed",
           "value": "with",
+          "disabled": true
+        },
+        {
+          "name": "root",
+          "value": "1",
           "disabled": true
         },
         {
@@ -386,6 +413,16 @@
         {
           "name": "trashed",
           "value": "with",
+          "disabled": true
+        },
+        {
+          "name": "with_contents",
+          "value": "1",
+          "disabled": true
+        },
+        {
+          "name": "fields",
+          "value": "title,slug",
           "disabled": true
         }
       ],
@@ -717,6 +754,21 @@
           "name": "lang",
           "value": "{{ _.lang }}",
           "disabled": false
+        },
+        {
+          "name": "with_contents",
+          "value": "1",
+          "disabled": true
+        },
+        {
+          "name": "fields",
+          "value": "title,slug",
+          "disabled": true
+        },
+        {
+          "name": "include",
+          "value": "contents,relations",
+          "disabled": true
         }
       ],
       "metaSortKey": 17,
@@ -1016,6 +1068,35 @@
         "token": "{{ _.token }}"
       },
       "afterResponseScript": "if (insomnia.response.code === 201) {\n  const json = insomnia.response.json();\n  insomnia.environment.set('route_id', String(json.data.route_id));\n}"
+    },
+    {
+      "_id": "req_kk_conflict",
+      "_type": "request",
+      "parentId": "fld_kk028",
+      "name": "Path conflict (409)",
+      "method": "POST",
+      "url": "{{ _.base_url }}{{ _.api }}/entities/{{ _.related_id }}/routes",
+      "description": "Run after \"Create alias\": the second page asks for the same path. Returns 409 with code \"conflict\" and errors.path. A taken slug answers the same way when an entity is created or updated, with errors[\"contents.{lang}.slug\"], for entities inside the site's root entity.",
+      "headers": [
+        {
+          "name": "Accept",
+          "value": "application/json"
+        },
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"path\": \"/alias-{{ _.suffix }}\",\n  \"lang\": \"{{ _.lang }}\",\n  \"kind\": \"alias\"\n}"
+      },
+      "parameters": [],
+      "metaSortKey": 30.5,
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      }
     },
     {
       "_id": "req_kk031",

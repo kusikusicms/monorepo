@@ -74,7 +74,43 @@ class RoutesApiContributionTest extends ApiTestCase
 
         $this->postJson('/api/v1/entities/about/routes', ['path' => '/blog'])
             ->assertStatus(409)
-            ->assertJsonPath('code', 'conflict');
+            ->assertJsonPath('code', 'conflict')
+            ->assertJsonStructure(['errors' => ['path']]);
+    }
+
+    public function test_a_slug_conflict_names_the_field_and_saves_nothing(): void
+    {
+        $this->allowEntityWrites();
+        $message = 'The path [/blog] is already used by entity [blog] in language [en].';
+
+        $this->patchJson('/api/v1/entities/about', [
+            'view' => 'wide',
+            'contents' => ['es' => ['slug' => 'acerca'], 'en' => ['title' => 'New', 'slug' => 'blog']],
+        ])
+            ->assertStatus(409)
+            ->assertJsonPath('code', 'conflict')
+            ->assertExactJsonStructure(['message', 'code', 'errors' => ['contents.en.slug']])
+            ->assertJson(['errors' => ['contents.en.slug' => [$message]]]);
+
+        $this->assertSame('page', Entity::query()->findOrFail('about')->getAttribute('view'));
+        $this->assertNull(EntityRoute::findByPath('/acerca'));
+
+        $this->postJson('/api/v1/entities', ['model' => 'page', 'parent_entity_id' => 'home', 'contents' => ['en' => ['slug' => 'blog']]])
+            ->assertStatus(409)->assertJson(['errors' => ['contents.en.slug' => [$message]]]);
+
+        $this->putJson('/api/v1/entities/about/contents/en', ['slug' => 'blog'])
+            ->assertStatus(409)->assertJson(['errors' => ['slug' => [$message]]]);
+    }
+
+    public function test_a_move_conflict_names_the_parent(): void
+    {
+        $this->allowEntityWrites();
+        Entity::query()->create(['id' => 'nested', 'model' => 'page', 'parent_entity_id' => 'blog'])
+            ->createContents(['slug' => 'about'], 'en');
+
+        $this->patchJson('/api/v1/entities/nested', ['parent_entity_id' => 'home'])
+            ->assertStatus(409)
+            ->assertJsonStructure(['errors' => ['parent_entity_id']]);
     }
 
     public function test_primary_routes_cannot_be_deleted(): void
@@ -111,6 +147,11 @@ class RoutesApiContributionTest extends ApiTestCase
 
         $this->assertSame(['route-field', 'entity-routes', 'resolve'], $packages['routes']['features'] ?? null);
         $this->assertTrue($packages->has('api'));
+    }
+
+    protected function allowEntityWrites(): void
+    {
+        config(['kusikusicms.api.authorization.unhandled.write' => 'allow']);
     }
 
     protected function allowRouteAbilities(): void

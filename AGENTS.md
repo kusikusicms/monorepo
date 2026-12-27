@@ -33,6 +33,10 @@ Primary domain concepts visible in recent work:
   - `lastUsedLang` lives on the builder (per query), not on the model. Use `$this->getModel()` instead of `Entity::` inside the builder.
   - Subclasses add filters with normal `scopeXxx` model methods (resolved via `Builder::__call`), but must override built-in filters by extending `EntityBuilder` (a model scope with a builder method's name is ignored). A subclass with its own builder must extend `EntityBuilder`.
   - Keep the `@method static` / `@property` PHPDoc on `Entity` in sync with the builder methods (needed for Larastan).
+- Model definitions (`packages/models/src/Support/ModelDefinitions.php`): the label, content fields and allowed children of each model, plus the content languages, come from `kusikusicms.models` (`definitions`, `default_fields`, `languages`). Design decisions:
+  - They live in config, not in model classes, because entities are often handled as the base `Entity` with only a model name.
+  - They are descriptive, for editors: nothing validates writes against them. Models without a definition get the default fields.
+  - `api` serves them at `GET /models`.
 - `EntityContent` events: `EntityContent` maps `creating/created/updating/updated/saving/saved/deleting/deleted` to `EntityContent*` events in `packages/models/src/Events/` (payload `public EntityContent $content`). Design decisions:
   - `Entity::createContents()` no longer uses a bulk `upsert()`. It runs `EntityContent::updateOrCreate()` per field inside `DB::transaction()`, so events fire for every write path and a throwing listener rolls back the whole call. It keeps its signature and returns the number of fields saved.
   - Mass query writes (`where()->update()`, `upsert()`) still skip model events; do not use them in package code for contents that other packages (e.g. `routes`) need to observe.
@@ -145,6 +149,7 @@ Note: Paths may require `cd apps/sandbox` before artisan commands.
 6. Document
    - Update `README.md` (or package-level docs) if public behavior changes.
    - Update `AGENTS.md` with the new design decisions and implementation details.
+   - Any change to the API endpoints (routes, parameters, request bodies or responses), in `api` or contributed by another package, must also update the Insomnia collection, `packages/api/docs/insomnia.json`.
    - Add inline PHPDoc for new/complex methods.
 
 ---
