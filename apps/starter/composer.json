@@ -47,6 +47,7 @@
             "@php -r \"file_exists('.env') || copy('.env.example', '.env');\"",
             "@php artisan key:generate",
             "@php artisan migrate --force",
+            "@php artisan db:seed --class=HomeSeeder --force",
             "@php artisan vendor:publish --tag=laravel-assets --ansi --force",
             "npm install --ignore-scripts",
             "npm run build"
@@ -73,6 +74,7 @@
             "@php artisan key:generate --ansi",
             "@php -r \"file_exists('database/database.sqlite') || touch('database/database.sqlite');\"",
             "@php artisan migrate --graceful --ansi",
+            "@php artisan db:seed --class=HomeSeeder --force --ansi",
             "@php artisan vendor:publish --tag=laravel-assets --ansi --force"
         ],
         "pre-package-uninstall": [

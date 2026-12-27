@@ -11,7 +11,7 @@ composer create-project kusikusicms/starter my-site
 cd my-site
 ```
 
-`composer create-project` automatically copies `.env.example` to `.env`, generates the application key and runs the initial migrations (see the `post-create-project-cmd` scripts in `composer.json`). By default it uses SQLite, so there is nothing else to configure to get started.
+`composer create-project` automatically copies `.env.example` to `.env`, generates the application key, runs the initial migrations and creates the `home` entity (see the `post-create-project-cmd` scripts in `composer.json`). By default it uses SQLite, so there is nothing else to configure to get started.
 
 Build the front-end assets and start the app:
 
@@ -30,6 +30,16 @@ php artisan k:acl:create-admin
 Open `http://localhost:8000` for the website and `http://localhost:8000/admin` to sign in and manage content.
 
 The admin is a prebuilt single-page application: its compiled files are published to `public/vendor/kusikusicms-admin` when the project is created and again after every `composer update`, so it needs no Node. It signs in with a session cookie on the same domain; set `APP_URL` in `.env` to the address you open (with the port in development) and it works without further settings. If you also serve the admin from other hosts, set `SANCTUM_STATEFUL_DOMAINS` to every host, including the `APP_URL` one, because it replaces Sanctum's default list.
+
+### The home entity
+
+The website's content hangs from an entity of model `Home` with the id `home`. The admin's **Content** section starts there and shows an error if it does not exist. New projects get it from `database/seeders/HomeSeeder.php`. To create it in another database, for example after switching to MySQL or on a server:
+
+```bash
+php artisan db:seed --class=HomeSeeder
+```
+
+It never changes an existing `home`. The seeders keep model events on, because entities get their defaults and their URL from them: do not add `WithoutModelEvents`.
 
 ## What's included
 
@@ -67,6 +77,7 @@ DB_PASSWORD=
 
 ```bash
 php artisan migrate
+php artisan db:seed --class=HomeSeeder
 ```
 
 ## Development
