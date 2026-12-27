@@ -22,7 +22,7 @@ The service provider `KusikusiCMS\Routes\RoutesServiceProvider` is auto-discover
 |---|---|---|
 | Primary domain | `--domain=` | The host of `app.url` (`APP_URL`), or `localhost` |
 | Primary language | `--lang=` | `kusikusicms.models.default_language` |
-| Root entity id | `--root=` | `home` (an empty answer means every entity gets routes) |
+| Root entity id | `--root=` | `home` (an empty answer means every entity gets routes). Keep `home` if you use `kusikusicms/admin`: its Content section requires an entity with id `home` and model `Home` |
 
 Then it writes:
 - `config/kusikusicms/routes.php`, with the answers in the `domains` entry;

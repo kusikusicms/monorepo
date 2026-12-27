@@ -1,5 +1,9 @@
 > **KusikusiCMS sandbox.** Development app of the [kusikusicms/monorepo](https://github.com/kusikusicms/monorepo). It uses the local `packages/*` through symlinked path repositories, so package edits show up immediately. It is not split or published; use `apps/starter` (`kusikusicms/starter`) for new projects.
 
+## Sample content
+
+`php artisan db:seed --class=SampleContentSeeder` adds a small site in English and Spanish under the `home` entity (with 30 blog posts, to try pagination), and a second root, `categories`, that does not belong to the website. Entities that already exist are left as they are. `config/kusikusicms/models.php` defines the fields of its models. Create a user for `/admin` with `php artisan k:acl:create-admin`.
+
 <p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
 
 <p align="center">
