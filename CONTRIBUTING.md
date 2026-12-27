@@ -89,13 +89,19 @@ Every commit must follow [Conventional Commits](https://www.conventionalcommits.
 4. Open a PR using the template. **The PR title must follow the same Conventional Commit format** (type and scope); it is validated automatically.
 5. Pull requests are **squash-merged** and the PR title becomes the commit message on `main`, so the title is what drives the next version and the changelog.
 
-Required checks: `CI`, `PR Title`, `commitlint` and `dependency-review`.
+Required checks: `PHP 8.4`, `Starter smoke test`, `Admin SPA`, `Validate PR title (Conventional Commits)`, `commitlint` and `dependency-review`.
+
+### Vulnerable dependencies
+
+Pull requests are not blocked by vulnerabilities that are already on `main`, only by the ones they add (`dependency-review`, severity `moderate` or higher). The full audit (`.github/workflows/audit.yml`) runs on every push to `main`, every day, and before a release.
+
+When it fails, `main` needs an update. Merge the Dependabot security PR, or update the packages in the root and both apps with `composer update <packages> --with-dependencies`. Several PRs can each fix a part. An advisory without a fix only blocks releases, and a maintainer can override that with `ignore_audit`.
 
 ## Releases
 
 Releases are manual and never run on push.
 
-1. A maintainer opens **Actions → Release → Run workflow** on `main`. Use `dry_run` first to preview the next version and release notes without publishing anything.
+1. A maintainer opens **Actions → Release → Run workflow** on `main`. Use `dry_run` first to preview the next version and release notes without publishing anything. A real release stops if the dependency audit fails; `ignore_audit` overrides it when an advisory has no fix yet.
 2. [semantic-release](https://semantic-release.gitbook.io) computes the next `v13.x.y` from the squashed PR titles on `main`: `feat` → minor, `fix`/`perf` → patch. A `BREAKING CHANGE` or `!` also only bumps the minor.
 3. The version is locked to the Laravel major (`laravelMajor` in `monorepo.json`). If the next version would belong to another major, the release aborts. Moving to Laravel 14 is a deliberate change: update `laravelMajor`, the `^13.0` constraints and the `branch-alias`, and create a new baseline tag.
 4. semantic-release commits the `CHANGELOG.md` entry to `main` (message `chore(release): … [skip ci]`), creates the tag and the GitHub release. This commit is pushed with a GitHub App token that may bypass the `main` ruleset.

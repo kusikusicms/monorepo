@@ -97,7 +97,7 @@ PHP/Composer:
 - Code style: `composer lint` (Pint); CI runs `composer lint -- --test`
 - Static analysis: `composer analyse` (Larastan/PHPStan level 5, `phpstan.neon` + `phpstan-baseline.neon`). New code must not add errors; do not grow the baseline. Larastan boots its analysis app from the root `testbench.yaml`: list there any package provider that registers views, so namespaced view names (`kusikusicms-admin::app`) satisfy Larastan's `view-string` check (run `vendor/bin/phpstan clear-result-cache` after changing it).
 - Tests for all packages: `composer test`
-- Dependency audit: `composer audit` and `npm audit --omit=dev`. The apps have their own lock files, also audited in CI: `composer audit --locked --working-dir=apps/sandbox` and `--working-dir=apps/starter`. Without `--locked` Composer audits the installed `vendor`, which can be older than the lock file (then run `composer install`). Fix advisories with a targeted `composer update <packages> --with-dependencies` in the root and both apps.
+- Dependency audit: `composer audit` and `npm audit --omit=dev`. The apps have their own lock files, also audited by `audit.yml`: `composer audit --locked --working-dir=apps/sandbox` and `--working-dir=apps/starter`. Without `--locked` Composer audits the installed `vendor`, which can be older than the lock file (then run `composer install`). Fix advisories with a targeted `composer update <packages> --with-dependencies` in the root and both apps.
 - Validate a composer file: `composer validate --strict --no-check-lock --no-check-publish --working-dir=<dir>`
 
 Laravel app (in `apps/sandbox/`):
@@ -141,7 +141,7 @@ Note: Paths may require `cd apps/sandbox` before artisan commands.
    - For app changes, consider feature tests in the app if a testing skeleton exists.
 5. Validate locally
    - `composer install`, run tests, smoke test the dev app if changes affect runtime behavior.
-   - **Quality gate (mandatory for every plan):** before a plan is considered done, the changes must pass the tests, including the package unit tests and mono repo unit tests (`composer test`), and the monorepo must pass `composer lint -- --test`, `composer audit` and `composer analyse -- --no-progress`. Include these checks as a final step of every plan and fix any failure caused by the changes.
+   - **Quality gate (mandatory for every plan):** before a plan is considered done, the changes must pass the tests, including the package unit tests and mono repo unit tests (`composer test`), and the monorepo must pass `composer lint -- --test` and `composer analyse -- --no-progress`. Also run `composer audit`: it must not report anything the changes introduced. Report advisories that were already on `main` to the user instead of fixing them in the same change; they get their own dependency update PR. Include these checks as a final step of every plan and fix any failure caused by the changes.
 6. Document
    - Update `README.md` (or package-level docs) if public behavior changes.
    - Update `AGENTS.md` with the new design decisions and implementation details.
@@ -214,7 +214,12 @@ Before changing classes under `packages/`:
 - Releases are manual (`.github/workflows/release.yml`, `workflow_dispatch`, optional `dry_run`). Agents must never trigger or emulate a release or create tags.
 - Versions follow Laravel: `13.x.y`. `feat` → minor, `fix`/`perf` → patch, breaking (`!`/`BREAKING CHANGE`) → minor only. `.github/release/guard-major.cjs` aborts a release whose major differs from `laravelMajor` in `monorepo.json`.
 - Every push to `main` splits projects with `split: true` (`.github/workflows/split.yml`). Releases tag only projects with `publish: true`.
-- Other workflows: `ci.yml` (validate, audit, Pint, Larastan, package tests, sandbox tests, starter smoke test), `commitlint.yml`, `pr-title.yml`, `security.yml` (dependency review, CodeQL for actions, OpenSSF Scorecard). Dependabot is configured in `.github/dependabot.yml`.
+- Other workflows: `ci.yml` (validate, Pint, Larastan, package tests, sandbox tests, starter smoke test), `commitlint.yml`, `pr-title.yml`, `security.yml` (dependency review, CodeQL for actions, OpenSSF Scorecard), `audit.yml` (below). Dependabot is configured in `.github/dependabot.yml`; its `*-security` groups put all security fixes of an ecosystem in one PR.
+- Dependency audits are **not** part of the PR checks; do not add them back to `ci.yml`. Their result depends on the advisories known that day, so one new advisory would fail every open PR, even those fixing part of it. Design:
+  - PRs: `dependency-review` fails only for vulnerabilities the PR adds (`moderate` or higher).
+  - `main`: `audit.yml` audits all Composer and npm lock files on push and daily. A failure means `main` needs a dependency update.
+  - Releases: `release.yml` calls `audit.yml` and stops if it fails. `ignore_audit` overrides it for an advisory without a fix; dry runs are not blocked.
+  - The starter smoke test sets `policy.advisories.block=false` in its temporary `composer.ci.json`, since `composer update` otherwise refuses versions with advisories.
 - `dependabot-lockfile.yml` auto-regenerates `package-lock.json` on Dependabot's npm pull requests, working around a `dependabot-core` bug that otherwise leaves the lock file out of sync and fails `commitlint`/`CI` with `npm ci`'s EUSAGE error. It runs on `pull_request` (never `pull_request_target`, which CodeQL flags when PR code is checked out) and reads the App credentials from the **Dependabot** secrets store, since `pull_request` runs triggered by `dependabot[bot]` get no Actions secrets. Never interpolate PR-controlled values (`head_ref`, titles, etc.) directly into `run:` scripts; pass them via `env:`.
 - Split repositories are read-only: `packages/*/.github/workflows/close-pull-request.yml` and `apps/starter/.github/workflows/close-pull-request.yml` close PRs there. Do not add other workflows under those folders unless they should ship to the split repository.
 

@@ -12,14 +12,14 @@ Everything that cannot live in the repository files and must be configured on Gi
    - Require a pull request.
    - Require linear history.
    - Block force pushes.
-   - Required status checks: `CI`, `PR Title` (job *Validate PR title (Conventional Commits)*), `commitlint`, `dependency-review`.
+   - Required status checks (these are job names, not workflow names): `PHP 8.4`, `Starter smoke test`, `Admin SPA`, `Validate PR title (Conventional Commits)`, `commitlint` and `dependency-review`. Update the list when a job is renamed, for example when the PHP version in the `ci.yml` matrix changes: a required check that no longer runs blocks every PR. Do not require the jobs of *Dependency audit*, which never run on pull requests.
    - Bypass list: the release GitHub App only.
 3. **Create a GitHub App** (for example `kusikusicms-release`) with *Contents: write*. Install it on the monorepo and store its credentials as repository secrets:
    - `RELEASE_APP_ID`
    - `RELEASE_APP_PRIVATE_KEY`
 4. **`SPLIT_TOKEN` secret**: a fine-grained personal access token with *Contents: write* and *Workflows: write* on the split repositories only (`models`, `routes`, `media`, `admin`, `acl`, `starter`), or an App token with the same scope. *Workflows: write* (classic PATs: the `workflow` scope) is required because the split repositories ship `.github/workflows/close-pull-request.yml`; without it GitHub rejects the push with `refusing to allow a Personal Access Token to create or update workflow ... without workflow scope`. The default `GITHUB_TOKEN` cannot push to other repositories.
 5. Optional secrets `PACKAGIST_USERNAME` and `PACKAGIST_TOKEN` (API token from your Packagist profile) so the release workflow explicitly notifies Packagist. Without them, the Packagist GitHub hook is enough.
-6. **Settings → Code security**: enable Dependabot alerts and security updates, secret scanning with push protection, private vulnerability reporting, and the dependency graph. CodeQL is managed by `.github/workflows/security.yml`.
+6. **Settings → Code security**: enable Dependabot alerts and security updates, secret scanning with push protection, private vulnerability reporting, and the dependency graph (`dependency-review` needs it). CodeQL is managed by `.github/workflows/security.yml`.
 7. **Settings → Actions → General**: default workflow permissions *Read repository contents*; do not allow GitHub Actions to create pull requests.
 8. **One-time baseline** (the only existing tag is `v1.0.0`):
 

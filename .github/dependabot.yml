@@ -12,6 +12,12 @@ updates:
       prefix: chore
       include: scope
     groups:
+      # Groups apply to version updates by default. This one puts all security fixes in one PR, so they are
+      # merged together instead of one advisory at a time.
+      composer-security:
+        applies-to: security-updates
+        patterns:
+          - '*'
       composer-minor-and-patch:
         update-types:
           - minor
@@ -29,6 +35,10 @@ updates:
       prefix: chore
       include: scope
     groups:
+      npm-security:
+        applies-to: security-updates
+        patterns:
+          - '*'
       npm-minor-and-patch:
         update-types:
           - minor
